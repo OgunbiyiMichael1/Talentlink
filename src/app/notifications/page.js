@@ -234,28 +234,28 @@ export default function NotificationsPage() {
   ).length
 
   return (
-    <section className="mx-auto w-full max-w-4xl min-w-0 pb-10">
+    <section className="mx-auto w-full max-w-4xl min-w-0 px-4 pb-10 sm:px-6">
       {/* Page heading */}
       <div className="mb-6 flex items-start justify-between gap-3 border-b border-gray-200 pb-5 dark:border-white/10 sm:mb-7 sm:items-end">
-        <div className="min-w-0">
-          <div className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#009B77]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#009B77]" />
-            Your activity
-          </div>
+  <div className="min-w-0">
+    <div className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#009B77]">
+      <span className="h-1.5 w-1.5 rounded-full bg-[#009B77]" />
+      Your activity
+    </div>
 
-          <h1 className="text-2xl font-bold tracking-tight text-gray-950 dark:text-white sm:text-3xl">
-            Notifications
-          </h1>
+    <h1 className="text-2xl font-bold tracking-tight text-gray-950 dark:text-white sm:text-3xl">
+      Notifications
+    </h1>
 
-          <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-            Updates and interactions from your TalentLink network.
-          </p>
-        </div>
+    <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+      Updates and interactions from your TalentLink network.
+    </p>
+  </div>
 
-        <div className="shrink-0 pt-1 sm:pt-0">
-          <NotificationBell />
-        </div>
-      </div>
+  <div className="shrink-0 pt-1 sm:pt-0">
+    <NotificationBell />
+  </div>
+</div>
 
       <div className="mb-4 flex w-full items-center gap-2 sm:w-auto">
         <div className="min-w-[76px] rounded-xl border border-gray-200 bg-white px-3 py-2.5 dark:border-white/10 dark:bg-white/[0.04]">
