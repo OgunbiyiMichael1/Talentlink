@@ -5,19 +5,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 
-function getActorName(actor) {
-  if (!actor) return 'Someone'
-
-  const name = [actor.first_name, actor.last_name]
-    .filter(Boolean)
-    .join(' ')
-    .trim()
-
-  return name || 'Someone'
+function getActorName(notification) {
+  return notification.actor_name?.trim() || 'Someone'
 }
 
 function getNotificationMessage(notification) {
-  const actorName = getActorName(notification.actor)
+  const actorName = getActorName(notification)
 
   switch (notification.type) {
     case 'connection_request':
@@ -159,16 +152,13 @@ export default function NotificationBell() {
         id,
         recipient_id,
         actor_id,
+        actor_name,
         type,
         title,
         message,
         link,
         is_read,
-        created_at,
-        actor:users!notifications_actor_id_fkey (
-          first_name,
-          last_name
-        )
+        created_at
       `)
       .eq('recipient_id', currentUserId)
       .order('created_at', { ascending: false })
