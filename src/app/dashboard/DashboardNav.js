@@ -8,6 +8,7 @@ import { logout } from './actions'
 import ThemeToggle from '../ThemeToggle'
 import LoadingSpinner from '../LoadingSpinner'
 import Logo from '@/components/Logo'
+import NotificationBell from '@/components/NotificationBell'
 
 function LogoutButton({ className, children }) {
   const { pending } = useFormStatus()
@@ -65,6 +66,8 @@ export default function DashboardNav({ profile, company, children }) {
           )}
 
           <div className="flex items-center gap-3">
+            <NotificationBell userId={profile.id} />
+
             <ThemeToggle className="bg-gray-200" />
 
             <form action={logout}>
@@ -103,6 +106,14 @@ export default function DashboardNav({ profile, company, children }) {
                   {link.label}
                 </Link>
               ))}
+
+              <Link
+                href="/notifications"
+                onClick={() => setMenuOpen(false)}
+                className="rounded-lg px-3 py-3 text-sm font-medium text-gray-700 transition-colors hover:bg-[#009B77]/10 hover:text-[#009B77] dark:text-white"
+              >
+                Notifications
+              </Link>
 
               <form action={logout}>
                 <LogoutButton className="w-full rounded-lg px-3 py-3 text-left text-sm font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">
@@ -159,11 +170,19 @@ export default function DashboardNav({ profile, company, children }) {
                 </Link>
               ))}
 
+              <Link
+                href="/notifications"
+                prefetch={false}
+                className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-[#009B77]/10 hover:text-[#009B77] dark:text-gray-200"
+              >
+                Notifications
+              </Link>
+
               <hr className="my-2 border-gray-200 dark:border-[#009B77]/20" />
 
               <form action={logout}>
                 <LogoutButton className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">
-                   Logout
+                  Logout
                 </LogoutButton>
               </form>
             </nav>
