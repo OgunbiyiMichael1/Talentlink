@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import NotificationBell from '@/components/NotificationBell'
 
 function getActorName(notification) {
   return notification.actor_name?.trim() || 'Someone'
@@ -16,6 +17,9 @@ function getNotificationMessage(notification) {
     case 'connection_request':
       return `${actor} sent you a connection request.`
 
+    case 'connection_request_sent':
+      return 'Your connection request was sent successfully.'
+
     case 'connection_accepted':
       return `${actor} accepted your connection request.`
 
@@ -24,6 +28,9 @@ function getNotificationMessage(notification) {
 
     case 'application_received':
       return `${actor} applied for your job.`
+
+    case 'application_status':
+      return notification.message
 
     case 'post_like':
       return `${actor} liked your post.`
@@ -41,6 +48,7 @@ function getNotificationIcon(type) {
 
   switch (type) {
     case 'connection_request':
+    case 'connection_request_sent':
     case 'connection_accepted':
     case 'connection_removed':
       return (
@@ -226,11 +234,11 @@ export default function NotificationsPage() {
   ).length
 
   return (
-    <section className="mx-auto w-full max-w-4xl pb-12">
+    <section className="mx-auto w-full max-w-4xl min-w-0 pb-10">
       {/* Page heading */}
-      <div className="mb-7 flex flex-col gap-5 border-b border-gray-200 pb-6 dark:border-white/10 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#009B77]">
+      <div className="mb-6 flex items-start justify-between gap-3 border-b border-gray-200 pb-5 dark:border-white/10 sm:mb-7 sm:items-end">
+        <div className="min-w-0">
+          <div className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#009B77]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#009B77]" />
             Your activity
           </div>
@@ -244,31 +252,35 @@ export default function NotificationsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="rounded-xl border border-gray-200 bg-white px-4 py-2.5 dark:border-white/10 dark:bg-white/[0.04]">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
-              Unread
-            </p>
-            <p className="mt-0.5 text-lg font-bold leading-none text-gray-900 dark:text-white">
-              {unreadCount}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={markAllAsRead}
-            disabled={updating || unreadCount === 0}
-            className="rounded-xl bg-[#009B77] px-4 py-3 text-xs font-semibold text-white shadow-sm transition hover:bg-[#008568] disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {updating ? 'Updating...' : 'Mark all as read'}
-          </button>
+        <div className="shrink-0 pt-1 sm:pt-0">
+          <NotificationBell />
         </div>
       </div>
 
+      <div className="mb-4 flex w-full items-center gap-2 sm:w-auto">
+        <div className="min-w-[76px] rounded-xl border border-gray-200 bg-white px-3 py-2.5 dark:border-white/10 dark:bg-white/[0.04]">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+            Unread
+          </p>
+          <p className="mt-0.5 text-lg font-bold leading-none text-gray-900 dark:text-white">
+            {unreadCount}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={markAllAsRead}
+          disabled={updating || unreadCount === 0}
+          className="flex-1 rounded-xl bg-[#009B77] px-3 py-3 text-xs font-semibold text-white transition hover:bg-[#008568] disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none sm:px-4"
+        >
+          {updating ? 'Updating...' : 'Mark all as read'}
+        </button>
+      </div>
+
       {/* Notification list */}
-      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#10251E]">
-        <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4 dark:border-white/10 sm:px-6">
-          <div>
+      <div className="min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#10251E]">
+        <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-4 dark:border-white/10 sm:px-6">
+          <div className="min-w-0">
             <h2 className="text-sm font-bold text-gray-900 dark:text-white">
               Recent activity
             </h2>
@@ -281,7 +293,7 @@ export default function NotificationsPage() {
             type="button"
             onClick={loadNotifications}
             disabled={loading}
-            className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-gray-500 transition hover:bg-gray-100 hover:text-[#009B77] disabled:opacity-40 dark:text-gray-400 dark:hover:bg-white/5"
+            className="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-gray-500 transition hover:bg-gray-100 hover:text-[#009B77] disabled:opacity-40 dark:text-gray-400 dark:hover:bg-white/5"
           >
             <svg
               viewBox="0 0 24 24"
@@ -308,9 +320,7 @@ export default function NotificationsPage() {
           </div>
         ) : errorMessage ? (
           <div className="px-6 py-16 text-center">
-            <p className="text-sm font-medium text-red-500">
-              {errorMessage}
-            </p>
+            <p className="text-sm font-medium text-red-500">{errorMessage}</p>
             <button
               type="button"
               onClick={loadNotifications}
@@ -322,13 +332,7 @@ export default function NotificationsPage() {
         ) : notifications.length === 0 ? (
           <div className="flex flex-col items-center px-6 py-20 text-center">
             <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#009B77]/10 text-[#009B77]">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                className="h-8 w-8"
-              >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-8 w-8">
                 <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
               </svg>
             </div>
@@ -346,13 +350,13 @@ export default function NotificationsPage() {
             {notifications.map((notification) => (
               <div
                 key={notification.id}
-                className={`group flex flex-col gap-4 border-b border-gray-100 px-5 py-5 transition last:border-b-0 dark:border-white/[0.07] sm:flex-row sm:items-center sm:px-6 ${
+                className={`flex min-w-0 flex-col gap-3 border-b border-gray-100 px-4 py-4 last:border-b-0 dark:border-white/[0.07] sm:flex-row sm:items-center sm:gap-4 sm:px-6 sm:py-5 ${
                   !notification.is_read
                     ? 'bg-[#009B77]/[0.055] dark:bg-[#009B77]/[0.09]'
                     : 'hover:bg-gray-50/80 dark:hover:bg-white/[0.025]'
                 }`}
               >
-                <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#009B77]/10 text-[#009B77]">
+                <div className="relative flex h-10 w-10 shrink-0 items-center justify-center self-start rounded-xl bg-[#009B77]/10 text-[#009B77] sm:h-11 sm:w-11">
                   {getNotificationIcon(notification.type)}
 
                   {!notification.is_read && (
@@ -362,7 +366,7 @@ export default function NotificationsPage() {
 
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+                    <h3 className="break-words text-sm font-bold text-gray-900 dark:text-white">
                       {notification.title}
                     </h3>
 
@@ -373,7 +377,7 @@ export default function NotificationsPage() {
                     )}
                   </div>
 
-                  <p className="mt-1.5 text-sm leading-6 text-gray-600 dark:text-gray-300">
+                  <p className="mt-1.5 break-words text-sm leading-6 text-gray-600 dark:text-gray-300">
                     {getNotificationMessage(notification)}
                   </p>
 
@@ -386,18 +390,10 @@ export default function NotificationsPage() {
                   <button
                     type="button"
                     onClick={() => openNotification(notification)}
-                    className="flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-gray-200 px-3.5 py-2 text-xs font-semibold text-gray-600 transition hover:border-[#009B77]/30 hover:bg-[#009B77]/5 hover:text-[#009B77] dark:border-white/10 dark:text-gray-300 dark:hover:border-[#009B77]/40 dark:hover:text-[#009B77] sm:self-center"
+                    className="flex w-full shrink-0 items-center justify-center gap-1.5 rounded-lg border border-gray-200 px-3.5 py-2.5 text-xs font-semibold text-gray-600 transition hover:border-[#009B77]/30 hover:bg-[#009B77]/5 hover:text-[#009B77] dark:border-white/10 dark:text-gray-300 dark:hover:border-[#009B77]/40 dark:hover:text-[#009B77] sm:w-auto"
                   >
                     View
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="h-3.5 w-3.5"
-                    >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
                       <path d="M5 12h14M13 6l6 6-6 6" />
                     </svg>
                   </button>
