@@ -14,8 +14,9 @@ export default function NotificationBell() {
   const [unreadCount, setUnreadCount] = useState(0)
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [errorMessage, setErrorMessage] = useState('')
 
-  // Get the actual authenticated user
+  // Get authenticated user
   useEffect(() => {
     let active = true
 
@@ -23,13 +24,20 @@ export default function NotificationBell() {
       const { data, error } = await supabase.auth.getUser()
 
       if (error) {
-        console.error('Notification auth error:', error)
-        setLoading(false)
+        if (active) {
+          setErrorMessage('Could not verify your account.')
+          setLoading(false)
+        }
         return
       }
 
       if (active) {
         setUserId(data.user?.id || null)
+
+        if (!data.user) {
+          setErrorMessage('Please sign in again.')
+          setLoading(false)
+        }
       }
     }
 
@@ -40,7 +48,7 @@ export default function NotificationBell() {
     }
   }, [supabase])
 
-  // Load notifications and unread count
+  // Fetch notifications
   const loadNotifications = useCallback(async () => {
     if (!userId) return
 
@@ -52,10 +60,14 @@ export default function NotificationBell() {
       .limit(6)
 
     if (error) {
-      console.error('Notification loading error:', error)
+      console.error('Notification fetch failed:', error)
+      setErrorMessage(error.message)
       setLoading(false)
       return
     }
+
+    setNotifications(data || [])
+    setErrorMessage('')
 
     const { count, error: countError } = await supabase
       .from('notifications')
@@ -64,42 +76,24 @@ export default function NotificationBell() {
       .eq('is_read', false)
 
     if (countError) {
-      console.error('Unread count error:', countError)
+      console.error('Unread count failed:', countError)
     } else {
       setUnreadCount(count || 0)
     }
 
-    setNotifications(data || [])
     setLoading(false)
   }, [supabase, userId])
 
-  // Initial load, realtime updates and fallback polling
+  // Initial load and periodic refresh
   useEffect(() => {
     if (!userId) return
 
     loadNotifications()
 
-    const channel = supabase
-      .channel(`notification-bell-${userId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'notifications',
-          filter: `recipient_id=eq.${userId}`,
-        },
-        () => loadNotifications()
-      )
-      .subscribe()
-
     const interval = setInterval(loadNotifications, 30000)
 
-    return () => {
-      clearInterval(interval)
-      supabase.removeChannel(channel)
-    }
-  }, [userId, supabase, loadNotifications])
+    return () => clearInterval(interval)
+  }, [userId, loadNotifications])
 
   // Mark one notification as read
   async function handleNotificationClick(notification) {
@@ -111,7 +105,7 @@ export default function NotificationBell() {
         .eq('recipient_id', userId)
 
       if (error) {
-        console.error('Could not mark notification as read:', error)
+        console.error('Mark as read failed:', error)
         return
       }
     }
@@ -124,7 +118,7 @@ export default function NotificationBell() {
     }
   }
 
-  // Mark all notifications as read
+  // Mark all as read
   async function markAllAsRead() {
     const { error } = await supabase
       .from('notifications')
@@ -133,7 +127,7 @@ export default function NotificationBell() {
       .eq('is_read', false)
 
     if (error) {
-      console.error('Could not mark all notifications as read:', error)
+      console.error('Mark all as read failed:', error)
       return
     }
 
@@ -144,9 +138,10 @@ export default function NotificationBell() {
     <div className="relative">
       <button
         type="button"
-        onClick={() => setOpen(!open)}
+        onClick={() => setOpen((previous) => !previous)}
         className="relative flex h-10 w-10 items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-white/10"
         aria-label="Notifications"
+        aria-expanded={open}
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -175,11 +170,11 @@ export default function NotificationBell() {
           <button
             type="button"
             aria-label="Close notifications"
-            className="fixed inset-0 z-40 cursor-default"
+            className="fixed inset-0 z-40 cursor-default bg-black/10 sm:bg-transparent"
             onClick={() => setOpen(false)}
           />
 
-          <div className="absolute right-0 z-50 mt-3 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl dark:border-white/10 dark:bg-[#022F1F]">
+          <div className="fixed left-1/2 top-16 z-50 w-[calc(100vw-2rem)] max-w-sm -translate-x-1/2 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl dark:border-white/10 dark:bg-[#022F1F] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-3 sm:w-80 sm:translate-x-0">
             <div className="flex items-center justify-between border-b border-gray-200 p-4 dark:border-white/10">
               <h3 className="font-semibold text-gray-900 dark:text-white">
                 Notifications
@@ -196,10 +191,14 @@ export default function NotificationBell() {
               )}
             </div>
 
-            <div className="max-h-96 overflow-y-auto">
+            <div className="max-h-[65vh] overflow-y-auto">
               {loading ? (
                 <p className="p-5 text-center text-sm text-gray-500">
                   Loading notifications...
+                </p>
+              ) : errorMessage ? (
+                <p className="p-5 text-center text-sm text-red-500">
+                  Could not load notifications: {errorMessage}
                 </p>
               ) : notifications.length === 0 ? (
                 <p className="p-5 text-center text-sm text-gray-500 dark:text-gray-300">
@@ -247,7 +246,7 @@ export default function NotificationBell() {
                 setOpen(false)
                 router.push('/notifications')
               }}
-              className="w-full p-3 text-center text-sm font-semibold text-[#009B77] hover:bg-gray-50 dark:hover:bg-white/5"
+              className="w-full border-t border-gray-200 p-3 text-center text-sm font-semibold text-[#009B77] hover:bg-gray-50 dark:border-white/10 dark:hover:bg-white/5"
             >
               View all notifications
             </button>
