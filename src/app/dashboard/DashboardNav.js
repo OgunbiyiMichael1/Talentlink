@@ -66,7 +66,7 @@ export default function DashboardNav({ profile, company, children }) {
           )}
 
           <div className="flex items-center gap-3">
-            <NotificationBell userId={profile.id} />
+            <NotificationBell />
 
             <ThemeToggle className="bg-gray-200" />
 
