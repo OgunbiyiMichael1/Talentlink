@@ -1,0 +1,33 @@
+
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+.signup-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  background: white;
+  color: #222222;
+  outline: none;
+  transition: border-color 150ms ease;
+}
+
+.signup-input:focus {
+  border-color: #009B77;
+}
+
+.signup-input::placeholder {
+  color: #9CA3AF;
+}
+
+.dark .signup-input {
+  background: #014421;
+  border-color: #014421;
+  color: white;
+}
+
+.dark .signup-input:focus {
+  border-color: #009B77;
+}
