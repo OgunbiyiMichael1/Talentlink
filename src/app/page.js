@@ -366,7 +366,7 @@ export default function Home() {
       <a href="/login" className="font-medium text-[#4B5563] transition-colors hover:text-[#009B77] dark:text-[#D9D9D9]">
         Login
       </a>
-      <a href="/register" className="rounded-lg bg-[#009B77] px-5 py-2 font-medium text-white transition-colors hover:bg-[#007A5E]">
+      <a href="/signup" className="rounded-lg bg-[#009B77] px-5 py-2 font-medium text-white transition-colors hover:bg-[#007A5E]">
         Get Started
       </a>
     </>
