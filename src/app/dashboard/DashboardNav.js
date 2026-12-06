@@ -54,7 +54,7 @@ export default function DashboardNav({ profile, company, children }) {
     <>
       <nav className="sticky top-0 z-50 border-b border-gray-200 bg-[#FCFCFC] dark:border-[#014421] dark:bg-[#022F1F]">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
-          <Link href="/dashboard" className="flex shrink-0 items-center gap-2">
+          <Link href="/dashboard" prefetch={false} className="flex shrink-0 items-center gap-2">
             <Image
               src="/images/logo.png"
               alt="TalentLink"
@@ -108,6 +108,7 @@ export default function DashboardNav({ profile, company, children }) {
                 <Link
                   key={`${link.href}-${link.label}`}
                   href={link.href}
+                  prefetch={false}
                   onClick={() => setMenuOpen(false)}
                   className="rounded-lg px-3 py-3 text-sm font-medium text-gray-700 transition-colors hover:bg-[#009B77]/10 hover:text-[#009B77] dark:text-white"
                 >
@@ -153,6 +154,7 @@ export default function DashboardNav({ profile, company, children }) {
 
               <Link
                 href="/dashboard/profile"
+                prefetch={false}
                 className="mt-3 inline-block rounded-full border border-white/50 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-white/15"
               >
                 Edit profile
@@ -164,6 +166,7 @@ export default function DashboardNav({ profile, company, children }) {
                 <Link
                   key={`${link.href}-${link.label}`}
                   href={link.href}
+                  prefetch={false}
                   className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-[#009B77]/10 hover:text-[#009B77] dark:text-gray-200"
                 >
                   {link.icon} {link.label}

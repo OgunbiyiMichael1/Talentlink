@@ -1,6 +1,6 @@
-
 'use server'
 
+import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 
@@ -28,5 +28,7 @@ export async function login(formData) {
     redirect(`/login?error=${encodeURIComponent(message)}`)
   }
 
+  // Clear Next.js cached layouts so /dashboard sees the new auth cookie immediately
+  revalidatePath('/', 'layout')
   redirect('/dashboard')
 }

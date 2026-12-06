@@ -15,23 +15,28 @@ function validOptionalUrl(value, label) {
 
   try {
     const url = new URL(value)
+
     if (!['http:', 'https:'].includes(url.protocol)) {
       throw new Error()
     }
+
     return url.toString()
   } catch {
-    throw new Error(`${label} must be a valid URL starting with https:// or http://.`)
+    throw new Error(
+      `${label} must be a valid URL starting with https:// or http://.`
+    )
   }
 }
 
+// Verify the JWT locally and obtain the authenticated user's ID.
 async function getAuthenticatedUser(supabase) {
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser()
+  const { data, error } = await supabase.auth.getClaims()
 
-  if (error || !user) return null
-  return user
+  if (error || !data?.claims?.sub) {
+    return null
+  }
+
+  return { id: data.claims.sub }
 }
 
 /* ------------------------------
@@ -61,20 +66,60 @@ export async function updateProfile(formData) {
   const headline = cleanText(formData.get('headline')) || null
   const location = cleanText(formData.get('location')) || null
 
+  const contactEmail = cleanText(formData.get('contact_email'))
+  const phone = cleanText(formData.get('phone'))
+  const whatsappNumber = cleanText(formData.get('whatsapp_number'))
+
   if (!firstName || !lastName) {
-    return { success: false, error: 'First name and last name are required.' }
+    return {
+      success: false,
+      error: 'First name and last name are required.',
+    }
   }
 
   if (firstName.length > 80 || lastName.length > 80) {
-    return { success: false, error: 'Names cannot exceed 80 characters.' }
+    return {
+      success: false,
+      error: 'Names cannot exceed 80 characters.',
+    }
   }
 
   if (headline && headline.length > 150) {
-    return { success: false, error: 'Headline cannot exceed 150 characters.' }
+    return {
+      success: false,
+      error: 'Headline cannot exceed 150 characters.',
+    }
   }
 
   if (location && location.length > 120) {
-    return { success: false, error: 'Location cannot exceed 120 characters.' }
+    return {
+      success: false,
+      error: 'Location cannot exceed 120 characters.',
+    }
+  }
+
+  if (
+    contactEmail &&
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)
+  ) {
+    return {
+      success: false,
+      error: 'Enter a valid contact email address.',
+    }
+  }
+
+  if (contactEmail.length > 254) {
+    return {
+      success: false,
+      error: 'Contact email is too long.',
+    }
+  }
+
+  if (phone.length > 30 || whatsappNumber.length > 30) {
+    return {
+      success: false,
+      error: 'Phone numbers cannot exceed 30 characters.',
+    }
   }
 
   let candidateData = null
@@ -87,7 +132,10 @@ export async function updateProfile(formData) {
       .map((skill) => skill.trim())
       .filter(Boolean)
 
-    const experienceValue = cleanText(formData.get('experience_years'))
+    const experienceValue = cleanText(
+      formData.get('experience_years')
+    )
+
     const experienceYears =
       experienceValue === '' ? null : Number(experienceValue)
 
@@ -103,7 +151,10 @@ export async function updateProfile(formData) {
       }
     }
 
-    if (skills.length > 30 || skills.some((skill) => skill.length > 50)) {
+    if (
+      skills.length > 30 ||
+      skills.some((skill) => skill.length > 50)
+    ) {
       return {
         success: false,
         error: 'Add no more than 30 skills, each up to 50 characters.',
@@ -131,18 +182,29 @@ export async function updateProfile(formData) {
     }
   } else if (currentUser.role === 'employer') {
     const companyName = cleanText(formData.get('company_name'))
+
     const companyDescription =
       cleanText(formData.get('company_description')) || null
-    const companyWebsite = cleanText(formData.get('company_website'))
+
+    const companyWebsite = cleanText(
+      formData.get('company_website')
+    )
+
     const industry = cleanText(formData.get('industry')) || null
     const companySize = cleanText(formData.get('company_size')) || null
 
     if (!companyName) {
-      return { success: false, error: 'Company name is required.' }
+      return {
+        success: false,
+        error: 'Company name is required.',
+      }
     }
 
     if (companyName.length > 150) {
-      return { success: false, error: 'Company name is too long.' }
+      return {
+        success: false,
+        error: 'Company name is too long.',
+      }
     }
 
     try {
@@ -152,13 +214,17 @@ export async function updateProfile(formData) {
         .eq('user_id', user.id)
         .maybeSingle()
 
-      oldCompanyLogoUrl = existingCompany?.company_logo_url || null
+      oldCompanyLogoUrl =
+        existingCompany?.company_logo_url || null
 
       employerData = {
         user_id: user.id,
         company_name: companyName,
         company_description: companyDescription,
-        company_website: validOptionalUrl(companyWebsite, 'Company website'),
+        company_website: validOptionalUrl(
+          companyWebsite,
+          'Company website'
+        ),
         industry,
         company_size: companySize,
         updated_at: new Date().toISOString(),
@@ -167,12 +233,20 @@ export async function updateProfile(formData) {
       return { success: false, error: error.message }
     }
   } else {
-    return { success: false, error: 'Unsupported account type.' }
+    return {
+      success: false,
+      error: 'Unsupported account type.',
+    }
   }
 
   const profileImage = formData.get('profile_picture')
   const companyLogo = formData.get('company_logo')
-  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
+
+  const allowedTypes = [
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+  ]
 
   async function uploadImage(file, label) {
     if (!file || typeof file.size !== 'number' || file.size === 0) {
@@ -217,7 +291,10 @@ export async function updateProfile(formData) {
 
     try {
       const parsed = new URL(url)
-      const marker = '/storage/v1/object/public/profile-images/'
+
+      const marker =
+        '/storage/v1/object/public/profile-images/'
+
       const index = parsed.pathname.indexOf(marker)
 
       if (index === -1) return null
@@ -236,10 +313,16 @@ export async function updateProfile(formData) {
   let newCompanyLogo = null
 
   try {
-    newProfileImage = await uploadImage(profileImage, 'Profile picture')
+    newProfileImage = await uploadImage(
+      profileImage,
+      'Profile picture'
+    )
 
     if (currentUser.role === 'employer') {
-      newCompanyLogo = await uploadImage(companyLogo, 'Company logo')
+      newCompanyLogo = await uploadImage(
+        companyLogo,
+        'Company logo'
+      )
     }
   } catch (error) {
     const paths = [
@@ -248,7 +331,9 @@ export async function updateProfile(formData) {
     ].filter(Boolean)
 
     if (paths.length) {
-      await supabase.storage.from('profile-images').remove(paths)
+      await supabase.storage
+        .from('profile-images')
+        .remove(paths)
     }
 
     return { success: false, error: error.message }
@@ -260,7 +345,7 @@ export async function updateProfile(formData) {
     employerData.company_logo_url = oldCompanyLogoUrl
   }
 
-  // Save role-specific information first, after all validation is complete.
+  // Save role-specific information first.
   if (candidateData) {
     const { error } = await supabase
       .from('candidate_profiles')
@@ -273,7 +358,9 @@ export async function updateProfile(formData) {
       ].filter(Boolean)
 
       if (paths.length) {
-        await supabase.storage.from('profile-images').remove(paths)
+        await supabase.storage
+          .from('profile-images')
+          .remove(paths)
       }
 
       return { success: false, error: error.message }
@@ -292,18 +379,24 @@ export async function updateProfile(formData) {
       ].filter(Boolean)
 
       if (paths.length) {
-        await supabase.storage.from('profile-images').remove(paths)
+        await supabase.storage
+          .from('profile-images')
+          .remove(paths)
       }
 
       return { success: false, error: error.message }
     }
   }
 
+  // Save the main user record, including contact information.
   const userUpdate = {
     first_name: firstName,
     last_name: lastName,
     headline,
     location,
+    contact_email: contactEmail || null,
+    phone: phone || null,
+    whatsapp_number: whatsappNumber || null,
     ...(newProfileImage?.url
       ? { profile_picture_url: newProfileImage.url }
       : {}),
@@ -321,12 +414,15 @@ export async function updateProfile(formData) {
     ].filter(Boolean)
 
     if (paths.length) {
-      await supabase.storage.from('profile-images').remove(paths)
+      await supabase.storage
+        .from('profile-images')
+        .remove(paths)
     }
 
     return { success: false, error: updateError.message }
   }
 
+  // Remove replaced images from storage.
   const oldPaths = [
     newProfileImage?.url
       ? getOwnedImagePath(currentUser.profile_picture_url)
@@ -337,7 +433,9 @@ export async function updateProfile(formData) {
   ].filter(Boolean)
 
   if (oldPaths.length) {
-    await supabase.storage.from('profile-images').remove(oldPaths)
+    await supabase.storage
+      .from('profile-images')
+      .remove(oldPaths)
   }
 
   revalidatePath('/dashboard')
@@ -345,7 +443,10 @@ export async function updateProfile(formData) {
   revalidatePath('/profile', 'layout')
   revalidatePath('/connections')
 
-  return { success: true, message: 'Your profile has been updated.' }
+  return {
+    success: true,
+    message: 'Your profile has been updated.',
+  }
 }
 
 /* ------------------------------
@@ -356,9 +457,15 @@ export async function sendConnectionRequest(receiverId) {
   const supabase = await createClient()
   const user = await getAuthenticatedUser(supabase)
 
-  if (!user) return { success: false, error: 'Please log in first.' }
+  if (!user) {
+    return { success: false, error: 'Please log in first.' }
+  }
+
   if (!receiverId || receiverId === user.id) {
-    return { success: false, error: 'You cannot connect with yourself.' }
+    return {
+      success: false,
+      error: 'You cannot connect with yourself.',
+    }
   }
 
   const { data: existing, error: lookupError } = await supabase
@@ -378,12 +485,18 @@ export async function sendConnectionRequest(receiverId) {
   }
 
   if (existing?.status === 'pending') {
-    return { success: false, error: 'A connection request is already pending.' }
+    return {
+      success: false,
+      error: 'A connection request is already pending.',
+    }
   }
 
   if (existing?.status === 'rejected') {
     if (existing.sender_id !== user.id) {
-      return { success: false, error: 'This request was previously declined.' }
+      return {
+        success: false,
+        error: 'This request was previously declined.',
+      }
     }
 
     const { error } = await supabase
@@ -391,7 +504,9 @@ export async function sendConnectionRequest(receiverId) {
       .delete()
       .eq('id', existing.id)
 
-    if (error) return { success: false, error: error.message }
+    if (error) {
+      return { success: false, error: error.message }
+    }
   }
 
   const { data: newRequest, error: insertError } = await supabase
@@ -418,7 +533,9 @@ export async function respondToConnectionRequest(requestId, response) {
   const supabase = await createClient()
   const user = await getAuthenticatedUser(supabase)
 
-  if (!user) return { success: false, error: 'Please log in first.' }
+  if (!user) {
+    return { success: false, error: 'Please log in first.' }
+  }
 
   if (!['accepted', 'rejected'].includes(response)) {
     return { success: false, error: 'Invalid response.' }
@@ -426,15 +543,26 @@ export async function respondToConnectionRequest(requestId, response) {
 
   const { data, error } = await supabase
     .from('connections')
-    .update({ status: response, updated_at: new Date().toISOString() })
+    .update({
+      status: response,
+      updated_at: new Date().toISOString(),
+    })
     .eq('id', requestId)
     .eq('receiver_id', user.id)
     .eq('status', 'pending')
     .select('id')
     .maybeSingle()
 
-  if (error) return { success: false, error: error.message }
-  if (!data) return { success: false, error: 'Request not found or already handled.' }
+  if (error) {
+    return { success: false, error: error.message }
+  }
+
+  if (!data) {
+    return {
+      success: false,
+      error: 'Request not found or already handled.',
+    }
+  }
 
   revalidatePath('/connections')
   revalidatePath('/dashboard')
@@ -446,7 +574,9 @@ export async function cancelConnectionRequest(requestId) {
   const supabase = await createClient()
   const user = await getAuthenticatedUser(supabase)
 
-  if (!user) return { success: false, error: 'Please log in first.' }
+  if (!user) {
+    return { success: false, error: 'Please log in first.' }
+  }
 
   const { data, error } = await supabase
     .from('connections')
@@ -457,8 +587,16 @@ export async function cancelConnectionRequest(requestId) {
     .select('id')
     .maybeSingle()
 
-  if (error) return { success: false, error: error.message }
-  if (!data) return { success: false, error: 'Pending request not found.' }
+  if (error) {
+    return { success: false, error: error.message }
+  }
+
+  if (!data) {
+    return {
+      success: false,
+      error: 'Pending request not found.',
+    }
+  }
 
   revalidatePath('/connections')
   revalidatePath('/dashboard')
@@ -470,7 +608,9 @@ export async function removeConnection(connectionId) {
   const supabase = await createClient()
   const user = await getAuthenticatedUser(supabase)
 
-  if (!user) return { success: false, error: 'Please log in first.' }
+  if (!user) {
+    return { success: false, error: 'Please log in first.' }
+  }
 
   const { data, error } = await supabase
     .from('connections')
@@ -480,8 +620,13 @@ export async function removeConnection(connectionId) {
     .select('id')
     .maybeSingle()
 
-  if (error) return { success: false, error: error.message }
-  if (!data) return { success: false, error: 'Connection not found.' }
+  if (error) {
+    return { success: false, error: error.message }
+  }
+
+  if (!data) {
+    return { success: false, error: 'Connection not found.' }
+  }
 
   revalidatePath('/connections')
   revalidatePath('/dashboard')
@@ -510,9 +655,10 @@ export async function searchPublicProfiles(searchTerm) {
     }
   }
 
-  const { data, error } = await supabase.rpc('search_public_profiles', {
-    search_term: term,
-  })
+  const { data, error } = await supabase.rpc(
+    'search_public_profiles',
+    { search_term: term }
+  )
 
   if (error) {
     console.error('Profile search error:', error.message)
@@ -530,7 +676,6 @@ export async function searchPublicProfiles(searchTerm) {
   }
 }
 
-
 /* ------------------------------
    POSTS
 ------------------------------ */
@@ -539,36 +684,58 @@ export async function createPost(formData) {
   const supabase = await createClient()
   const user = await getAuthenticatedUser(supabase)
 
-  if (!user) return { success: false, error: 'Please log in first.' }
+  if (!user) {
+    return { success: false, error: 'Please log in first.' }
+  }
 
   const content = cleanText(formData.get('content'))
   const image = formData.get('image')
 
-  if (!content && (!image || typeof image.size !== 'number' || image.size === 0)) {
-    return { success: false, error: 'Write something before publishing.' }
+  if (
+    !content &&
+    (!image || typeof image.size !== 'number' || image.size === 0)
+  ) {
+    return {
+      success: false,
+      error: 'Write something before publishing.',
+    }
   }
 
   if (content.length > 3000) {
-    return { success: false, error: 'Your post cannot exceed 3000 characters.' }
+    return {
+      success: false,
+      error: 'Your post cannot exceed 3000 characters.',
+    }
   }
 
   let imageUrl = null
   let imagePath = null
 
-  if (image && typeof image.size === 'number' && image.size > 0) {
+  if (
+    image &&
+    typeof image.size === 'number' &&
+    image.size > 0
+  ) {
     const extensions = {
       'image/jpeg': 'jpg',
       'image/png': 'png',
       'image/webp': 'webp',
     }
+
     const extension = extensions[image.type]
 
     if (!extension) {
-      return { success: false, error: 'Only JPG, PNG and WebP images are allowed.' }
+      return {
+        success: false,
+        error: 'Only JPG, PNG and WebP images are allowed.',
+      }
     }
 
     if (image.size > 5 * 1024 * 1024) {
-      return { success: false, error: 'Image size cannot exceed 5MB.' }
+      return {
+        success: false,
+        error: 'Image size cannot exceed 5MB.',
+      }
     }
 
     imagePath = `${user.id}/posts/${randomUUID()}.${extension}`
@@ -582,12 +749,16 @@ export async function createPost(formData) {
       })
 
     if (uploadError) {
-      return { success: false, error: uploadError.message }
+      return {
+        success: false,
+        error: uploadError.message,
+      }
     }
 
     const { data } = supabase.storage
       .from('profile-images')
       .getPublicUrl(imagePath)
+
     imageUrl = data.publicUrl
   }
 
@@ -604,7 +775,10 @@ export async function createPost(formData) {
         .remove([imagePath])
 
       if (cleanupError) {
-        console.error('Error cleaning up post image:', cleanupError.message)
+        console.error(
+          'Error cleaning up post image:',
+          cleanupError.message
+        )
       }
     }
 
@@ -621,7 +795,9 @@ export async function togglePostLike(postId) {
   const supabase = await createClient()
   const user = await getAuthenticatedUser(supabase)
 
-  if (!user) return { success: false, error: 'Please log in first.' }
+  if (!user) {
+    return { success: false, error: 'Please log in first.' }
+  }
 
   const { data: existing, error: lookupError } = await supabase
     .from('post_likes')
@@ -630,7 +806,9 @@ export async function togglePostLike(postId) {
     .eq('user_id', user.id)
     .maybeSingle()
 
-  if (lookupError) return { success: false, error: lookupError.message }
+  if (lookupError) {
+    return { success: false, error: lookupError.message }
+  }
 
   if (existing) {
     const { error } = await supabase
@@ -639,7 +817,9 @@ export async function togglePostLike(postId) {
       .eq('id', existing.id)
       .eq('user_id', user.id)
 
-    if (error) return { success: false, error: error.message }
+    if (error) {
+      return { success: false, error: error.message }
+    }
 
     revalidatePath('/dashboard')
     return { success: true, liked: false }
@@ -650,7 +830,9 @@ export async function togglePostLike(postId) {
     user_id: user.id,
   })
 
-  if (error) return { success: false, error: error.message }
+  if (error) {
+    return { success: false, error: error.message }
+  }
 
   revalidatePath('/dashboard')
   return { success: true, liked: true }
@@ -660,7 +842,9 @@ export async function deletePost(postId) {
   const supabase = await createClient()
   const user = await getAuthenticatedUser(supabase)
 
-  if (!user) return { success: false, error: 'Please log in first.' }
+  if (!user) {
+    return { success: false, error: 'Please log in first.' }
+  }
 
   const { data, error } = await supabase
     .from('posts')
@@ -670,8 +854,16 @@ export async function deletePost(postId) {
     .select('id')
     .maybeSingle()
 
-  if (error) return { success: false, error: error.message }
-  if (!data) return { success: false, error: 'Post not found or you cannot delete it.' }
+  if (error) {
+    return { success: false, error: error.message }
+  }
+
+  if (!data) {
+    return {
+      success: false,
+      error: 'Post not found or you cannot delete it.',
+    }
+  }
 
   revalidatePath('/dashboard')
   revalidatePath('/profile', 'layout')
@@ -687,16 +879,24 @@ export async function addComment(postId, content) {
   const supabase = await createClient()
   const user = await getAuthenticatedUser(supabase)
 
-  if (!user) return { success: false, error: 'Please log in first.' }
+  if (!user) {
+    return { success: false, error: 'Please log in first.' }
+  }
 
   const cleanContent = cleanText(content)
 
   if (!cleanContent) {
-    return { success: false, error: 'Comment cannot be empty.' }
+    return {
+      success: false,
+      error: 'Comment cannot be empty.',
+    }
   }
 
   if (cleanContent.length > 1000) {
-    return { success: false, error: 'Comment cannot exceed 1000 characters.' }
+    return {
+      success: false,
+      error: 'Comment cannot exceed 1000 characters.',
+    }
   }
 
   const { error } = await supabase.from('comments').insert({
@@ -705,7 +905,9 @@ export async function addComment(postId, content) {
     content: cleanContent,
   })
 
-  if (error) return { success: false, error: error.message }
+  if (error) {
+    return { success: false, error: error.message }
+  }
 
   revalidatePath('/dashboard')
   return { success: true }
@@ -716,7 +918,11 @@ export async function getPostComments(postId) {
   const user = await getAuthenticatedUser(supabase)
 
   if (!user) {
-    return { success: false, error: 'Please log in first.', comments: [] }
+    return {
+      success: false,
+      error: 'Please log in first.',
+      comments: [],
+    }
   }
 
   const { data: comments, error } = await supabase
@@ -726,14 +932,20 @@ export async function getPostComments(postId) {
     .order('created_at', { ascending: true })
 
   if (error) {
-    return { success: false, error: error.message, comments: [] }
+    return {
+      success: false,
+      error: error.message,
+      comments: [],
+    }
   }
 
   if (!comments?.length) {
     return { success: true, comments: [] }
   }
 
-  const authorIds = [...new Set(comments.map((comment) => comment.user_id))]
+  const authorIds = [
+    ...new Set(comments.map((comment) => comment.user_id)),
+  ]
 
   const { data: authors, error: authorError } = await supabase.rpc(
     'get_public_profiles',
@@ -741,10 +953,16 @@ export async function getPostComments(postId) {
   )
 
   if (authorError) {
-    return { success: false, error: authorError.message, comments: [] }
+    return {
+      success: false,
+      error: authorError.message,
+      comments: [],
+    }
   }
 
-  const authorMap = new Map((authors || []).map((author) => [author.id, author]))
+  const authorMap = new Map(
+    (authors || []).map((author) => [author.id, author])
+  )
 
   return {
     success: true,
@@ -759,7 +977,9 @@ export async function deleteComment(commentId) {
   const supabase = await createClient()
   const user = await getAuthenticatedUser(supabase)
 
-  if (!user) return { success: false, error: 'Please log in first.' }
+  if (!user) {
+    return { success: false, error: 'Please log in first.' }
+  }
 
   const { data, error } = await supabase
     .from('comments')
@@ -769,8 +989,16 @@ export async function deleteComment(commentId) {
     .select('id')
     .maybeSingle()
 
-  if (error) return { success: false, error: error.message }
-  if (!data) return { success: false, error: 'Comment not found or you cannot delete it.' }
+  if (error) {
+    return { success: false, error: error.message }
+  }
+
+  if (!data) {
+    return {
+      success: false,
+      error: 'Comment not found or you cannot delete it.',
+    }
+  }
 
   revalidatePath('/dashboard')
   return { success: true }
@@ -786,14 +1014,19 @@ export async function logout() {
   redirect('/login')
 }
 
+/* ------------------------------
+   COMPANY PROFILE
+------------------------------ */
 
 export async function updateCompanyProfile(formData) {
   const supabase = await createClient()
 
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser()
+  const { data: claimsData, error: authError } =
+    await supabase.auth.getClaims()
+
+  const user = claimsData?.claims?.sub
+    ? { id: claimsData.claims.sub }
+    : null
 
   if (authError || !user) {
     return { error: 'You must be logged in.' }
@@ -806,15 +1039,34 @@ export async function updateCompanyProfile(formData) {
     .single()
 
   if (account?.role !== 'employer') {
-    return { error: 'Only employers can manage company profiles.' }
+    return {
+      error: 'Only employers can manage company profiles.',
+    }
   }
 
-  const companyName = String(formData.get('company_name') || '').trim()
-  const description = String(formData.get('company_description') || '').trim()
-  const website = String(formData.get('company_website') || '').trim()
-  const industry = String(formData.get('industry') || '').trim()
-  const companySize = String(formData.get('company_size') || '').trim()
-  const location = String(formData.get('company_location') || '').trim()
+  const companyName = String(
+    formData.get('company_name') || ''
+  ).trim()
+
+  const description = String(
+    formData.get('company_description') || ''
+  ).trim()
+
+  const website = String(
+    formData.get('company_website') || ''
+  ).trim()
+
+  const industry = String(
+    formData.get('industry') || ''
+  ).trim()
+
+  const companySize = String(
+    formData.get('company_size') || ''
+  ).trim()
+
+  const location = String(
+    formData.get('company_location') || ''
+  ).trim()
 
   if (!companyName) {
     return { error: 'Company name is required.' }
@@ -823,6 +1075,7 @@ export async function updateCompanyProfile(formData) {
   if (website) {
     try {
       const parsed = new URL(website)
+
       if (!['http:', 'https:'].includes(parsed.protocol)) {
         return { error: 'Enter a valid company website.' }
       }
@@ -835,17 +1088,26 @@ export async function updateCompanyProfile(formData) {
 
   const logo = formData.get('company_logo')
 
-  if (logo && typeof logo !== 'string' && logo.size > 0) {
+  if (
+    logo &&
+    typeof logo !== 'string' &&
+    logo.size > 0
+  ) {
     if (!logo.type.startsWith('image/')) {
       return { error: 'Company logo must be an image.' }
     }
 
     if (logo.size > 5 * 1024 * 1024) {
-      return { error: 'Company logo must be smaller than 5MB.' }
+      return {
+        error: 'Company logo must be smaller than 5MB.',
+      }
     }
 
-    const extension = logo.name.split('.').pop()?.toLowerCase() || 'png'
-    const filePath = `${user.id}/company-${crypto.randomUUID()}.${extension}`
+    const extension =
+      logo.name.split('.').pop()?.toLowerCase() || 'png'
+
+    const filePath =
+      `${user.id}/company-${randomUUID()}.${extension}`
 
     const { error: uploadError } = await supabase.storage
       .from('profile-images')
@@ -856,7 +1118,9 @@ export async function updateCompanyProfile(formData) {
       })
 
     if (uploadError) {
-      return { error: `Logo upload failed: ${uploadError.message}` }
+      return {
+        error: `Logo upload failed: ${uploadError.message}`,
+      }
     }
 
     const { data: publicUrlData } = supabase.storage
@@ -865,12 +1129,6 @@ export async function updateCompanyProfile(formData) {
 
     logoUrl = publicUrlData.publicUrl
   }
-
-  const { data: existing } = await supabase
-    .from('employer_profiles')
-    .select('company_logo_url')
-    .eq('user_id', user.id)
-    .maybeSingle()
 
   const updates = {
     user_id: user.id,

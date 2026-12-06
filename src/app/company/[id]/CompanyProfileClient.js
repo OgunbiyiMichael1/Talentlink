@@ -105,6 +105,7 @@ export default function CompanyProfileClient({
                   Visit company website
                 </a>
               )}
+
             </div>
           </div>
         </section>

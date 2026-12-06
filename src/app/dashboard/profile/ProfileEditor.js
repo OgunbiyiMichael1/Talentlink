@@ -15,11 +15,21 @@ export default function ProfileEditor({ profile, roleProfile }) {
   const [headline, setHeadline] = useState(profile.headline || '')
   const [location, setLocation] = useState(profile.location || '')
 
+  // Contact information
+  const [contactEmail, setContactEmail] = useState(
+    profile.contact_email || ''
+  )
+  const [phone, setPhone] = useState(profile.phone || '')
+  const [whatsappNumber, setWhatsappNumber] = useState(
+    profile.whatsapp_number || ''
+  )
+
   const [profilePicture, setProfilePicture] = useState(null)
   const [profilePreview, setProfilePreview] = useState(
     profile.profile_picture_url || ''
   )
 
+  // Candidate information
   const [skills, setSkills] = useState(
     roleProfile?.skills?.join(', ') || ''
   )
@@ -34,6 +44,7 @@ export default function ProfileEditor({ profile, roleProfile }) {
     roleProfile?.linkedin_url || ''
   )
 
+  // Employer information
   const [companyName, setCompanyName] = useState(
     roleProfile?.company_name || ''
   )
@@ -90,6 +101,11 @@ export default function ProfileEditor({ profile, roleProfile }) {
     formData.set('last_name', lastName.trim())
     formData.set('headline', headline.trim())
     formData.set('location', location.trim())
+
+    // Contact information
+    formData.set('contact_email', contactEmail.trim())
+    formData.set('phone', phone.trim())
+    formData.set('whatsapp_number', whatsappNumber.trim())
 
     if (profilePicture) {
       formData.set('profile_picture', profilePicture)
@@ -219,6 +235,56 @@ export default function ProfileEditor({ profile, roleProfile }) {
               onChange={(e) => setLocation(e.target.value)}
               placeholder="e.g. Lagos, Nigeria"
             />
+          </div>
+        </div>
+      </section>
+
+      {/* Contact information */}
+      <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#03402A]">
+        <h2 className="mb-2 text-lg font-semibold text-gray-900 dark:text-white">
+          Contact information
+        </h2>
+
+        <p className="mb-6 text-sm text-gray-500 dark:text-gray-300">
+          Your contact details are visible only to you and people you have
+          accepted as connections.
+        </p>
+
+        <div className="space-y-5">
+          <div>
+            <label className={labelClass}>Contact email</label>
+            <input
+              type="email"
+              className={inputClass}
+              value={contactEmail}
+              onChange={(e) => setContactEmail(e.target.value)}
+              placeholder="you@example.com"
+            />
+          </div>
+
+          <div>
+            <label className={labelClass}>Phone number</label>
+            <input
+              type="tel"
+              className={inputClass}
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="+234..."
+            />
+          </div>
+
+          <div>
+            <label className={labelClass}>WhatsApp number</label>
+            <input
+              type="tel"
+              className={inputClass}
+              value={whatsappNumber}
+              onChange={(e) => setWhatsappNumber(e.target.value)}
+              placeholder="+234..."
+            />
+            <p className="mt-1 text-xs text-gray-400">
+              Include your country code, for example +234.
+            </p>
           </div>
         </div>
       </section>

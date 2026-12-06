@@ -24,7 +24,10 @@ export default async function ProfilePage() {
       role,
       headline,
       location,
-      profile_picture_url
+      profile_picture_url,
+      contact_email,
+      phone,
+      whatsapp_number
     `)
     .eq('id', user.id)
     .single()
