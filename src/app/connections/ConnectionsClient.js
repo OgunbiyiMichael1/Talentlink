@@ -447,7 +447,7 @@ export default function ConnectionsClient({
                 setSearchResults([])
                 setMessage('')
               }}
-              placeholder="Search professionals..."
+              placeholder="Search by name, skills, role, company, or location..."
               className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 outline-none focus:border-[#009B77] dark:border-[#009B77]/30 dark:bg-[#014421] dark:text-white"
             />
 

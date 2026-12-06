@@ -3,8 +3,6 @@ import { redirect, notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import ProfileClient from './ProfileClient'
 import PostFeed from '@/app/dashboard/PostFeed'
-import Link from 'next/link'
-import ThemeToggle from '@/app/ThemeToggle'
 
 export default async function PublicProfilePage({ params }) {
   const { id } = await params
@@ -116,16 +114,6 @@ export default async function PublicProfilePage({ params }) {
   return (
     <main className="min-h-screen bg-gray-50 px-4 py-8 dark:bg-[#022F1F]">
       <div className="mx-auto max-w-5xl space-y-8">
-        <div className="flex items-center justify-between">
-          <Link
-            href="/dashboard"
-            className="text-lg font-bold text-[#222222] transition hover:text-[#009B77] dark:text-white dark:hover:text-[#65D9B8]"
-          >
-            Talent<span className="text-[#009B77]">Link</span>
-          </Link>
-          <ThemeToggle />
-        </div>
-
         <ProfileClient
           profile={profile}
           currentUserId={user.id}
