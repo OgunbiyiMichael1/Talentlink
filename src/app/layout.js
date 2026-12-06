@@ -1,9 +1,51 @@
+
 import "./globals.css";
 
 export const metadata = {
-  title: "TalentLink — Where Talent Owners and Talent Finders Meet",
+  metadataBase: new URL("https://talentlink-topaz.vercel.app"),
+
+  title: {
+    default: "TalentLink — Connect Talent with Opportunity",
+    template: "%s | TalentLink",
+  },
+
   description:
-    "TalentLink — Where talent owners and talent finders meet. Find your next job or hire the best candidates.",
+    "TalentLink connects talented professionals with employers. Discover opportunities, showcase your skills, and build meaningful professional connections.",
+
+  applicationName: "TalentLink",
+
+  keywords: [
+    "TalentLink",
+    "jobs",
+    "recruitment",
+    "professional network",
+    "career opportunities",
+    "hiring",
+  ],
+
+  openGraph: {
+    title: "TalentLink — Connect Talent with Opportunity",
+    description:
+      "Discover opportunities, showcase your skills, and build meaningful professional connections.",
+    url: "https://talentlink-topaz.vercel.app",
+    siteName: "TalentLink",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1648,
+        height: 928,
+        alt: "TalentLink — Connect Talent with Opportunity",
+      },
+    ],
+    type: "website",
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "TalentLink",
+    description: "Connect talent with opportunity.",
+    images: ["/og-image.png"],
+  },
 };
 
 export default function RootLayout({ children }) {
@@ -16,6 +58,7 @@ export default function RootLayout({ children }) {
           }}
         />
       </head>
+
       <body>{children}</body>
     </html>
   );

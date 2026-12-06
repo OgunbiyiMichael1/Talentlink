@@ -493,12 +493,21 @@ export async function searchPublicProfiles(searchTerm) {
   const supabase = await createClient()
   const user = await getAuthenticatedUser(supabase)
 
-  if (!user) return { success: false, error: 'Please log in first.', profiles: [] }
+  if (!user) {
+    return {
+      success: false,
+      error: 'Please log in first.',
+      people: [],
+    }
+  }
 
   const term = cleanText(searchTerm)
 
   if (term.length < 2) {
-    return { success: true, profiles: [] }
+    return {
+      success: true,
+      people: [],
+    }
   }
 
   const { data, error } = await supabase.rpc('search_public_profiles', {
@@ -506,11 +515,21 @@ export async function searchPublicProfiles(searchTerm) {
   })
 
   if (error) {
-    return { success: false, error: error.message, profiles: [] }
+    console.error('Profile search error:', error.message)
+
+    return {
+      success: false,
+      error: error.message,
+      people: [],
+    }
   }
 
-  return { success: true, profiles: data || [] }
+  return {
+    success: true,
+    people: data || [],
+  }
 }
+
 
 /* ------------------------------
    POSTS
