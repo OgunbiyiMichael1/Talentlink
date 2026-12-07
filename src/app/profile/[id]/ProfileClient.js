@@ -3,6 +3,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import {
   sendConnectionRequest,
   respondToConnectionRequest,
@@ -75,9 +76,7 @@ export default function ProfileClient({
   }
 
   const isOwnProfile = profile.id === currentUserId
-
   const isConnected = relationship?.status === 'accepted'
-
   const canSeeContact = isOwnProfile || isConnected
 
   const isOutgoing =
@@ -176,7 +175,7 @@ export default function ProfileClient({
 
   return (
     <div className="space-y-6">
-      {/* Profile header */}
+      {/* Personal profile header */}
       <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-[#009B77]/20 dark:bg-[#014421]">
         <div className="h-32 bg-gradient-to-r from-[#006B52] to-[#00A982]" />
 
@@ -288,18 +287,12 @@ export default function ProfileClient({
       </section>
 
       {/* Contact information */}
-      {canSeeContact && (
-        (profile.phone ||
-          profile.whatsapp_number ||
-          profile.contact_email) && (
+      {canSeeContact &&
+        (profile.phone || profile.whatsapp_number || profile.contact_email) && (
           <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-[#009B77]/20 dark:bg-[#014421]">
             <h2 className="text-lg font-bold text-gray-900 dark:text-white">
               Contact information
             </h2>
-
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              Contact details for connecting professionally.
-            </p>
 
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
               {profile.phone && (
@@ -307,7 +300,6 @@ export default function ProfileClient({
                   <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
                     Phone number
                   </p>
-
                   <a
                     href={`tel:${profile.phone}`}
                     className="mt-1 inline-block text-sm font-medium text-[#009B77] hover:underline"
@@ -322,15 +314,13 @@ export default function ProfileClient({
                   <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
                     WhatsApp
                   </p>
-
                   <a
                     href={`https://wa.me/${profile.whatsapp_number.replace(/\D/g, '')}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-1 inline-flex items-center gap-2 text-sm font-medium text-[#009B77] hover:underline"
+                    className="mt-1 inline-block text-sm font-medium text-[#009B77] hover:underline"
                   >
                     {profile.whatsapp_number}
-                    <span aria-hidden="true">↗</span>
                   </a>
                 </div>
               )}
@@ -340,7 +330,6 @@ export default function ProfileClient({
                   <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
                     Email address
                   </p>
-
                   <a
                     href={`mailto:${profile.contact_email}`}
                     className="mt-1 inline-block text-sm font-medium text-[#009B77] hover:underline"
@@ -351,10 +340,55 @@ export default function ProfileClient({
               )}
             </div>
           </section>
-        )
+        )}
+
+      {/* Employer's separate company identity */}
+      {profile.role === 'employer' && (
+        <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-[#009B77]/20 dark:bg-[#014421]">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-4">
+              {profile.company_logo_url ? (
+                <img
+                  src={profile.company_logo_url}
+                  alt={`${profile.company_name || 'Company'} logo`}
+                  className="h-14 w-14 rounded-xl border border-gray-200 bg-white object-contain p-1"
+                />
+              ) : (
+                <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#009B77]/10 text-xl">
+                  🏢
+                </div>
+              )}
+
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                  Associated company
+                </p>
+
+                <h2 className="mt-1 truncate text-lg font-bold text-gray-900 dark:text-white">
+                  {profile.company_name || 'Company profile not completed'}
+                </h2>
+
+                {profile.industry && (
+                  <p className="mt-1 text-sm text-gray-500 dark:text-gray-300">
+                    {profile.industry}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {profile.company_name && (
+              <Link
+                href={`/company/${profile.id}`}
+                className="rounded-lg bg-[#009B77] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#007F62]"
+              >
+                View company profile
+              </Link>
+            )}
+          </div>
+        </section>
       )}
 
-      {/* Candidate information */}
+      {/* Candidate professional information */}
       {profile.role === 'candidate' && (
         <section className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-[#009B77]/20 dark:bg-[#014421]">
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">
@@ -366,7 +400,6 @@ export default function ProfileClient({
               <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200">
                 Experience
               </h3>
-
               <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
                 {profile.experience_years != null
                   ? `${profile.experience_years} years`
@@ -378,7 +411,6 @@ export default function ProfileClient({
               <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200">
                 Education
               </h3>
-
               <p className="mt-1 whitespace-pre-wrap text-sm text-gray-600 dark:text-gray-300">
                 {profile.education || 'Not specified'}
               </p>
@@ -430,73 +462,6 @@ export default function ProfileClient({
                 </a>
               )}
             </div>
-          </div>
-        </section>
-      )}
-
-      {/* Employer information */}
-      {profile.role === 'employer' && (
-        <section className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-[#009B77]/20 dark:bg-[#014421]">
-          <div className="flex items-center gap-4">
-            {profile.company_logo_url ? (
-              <img
-                src={profile.company_logo_url}
-                alt={profile.company_name || 'Company logo'}
-                className="h-16 w-16 rounded-xl border border-gray-200 object-contain"
-              />
-            ) : (
-              <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-[#009B77]/10 text-2xl">
-                🏢
-              </div>
-            )}
-
-            <div>
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-                {profile.company_name || 'Company'}
-              </h2>
-
-              {profile.industry && (
-                <p className="mt-1 text-sm text-gray-500 dark:text-gray-300">
-                  {profile.industry}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="mt-6 space-y-4">
-            <div>
-              <h3 className="font-semibold text-gray-800 dark:text-gray-100">
-                About the company
-              </h3>
-
-              <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-gray-600 dark:text-gray-300">
-                {profile.company_description ||
-                  'No company description added yet.'}
-              </p>
-            </div>
-
-            {profile.company_size && (
-              <div>
-                <h3 className="font-semibold text-gray-800 dark:text-gray-100">
-                  Company size
-                </h3>
-
-                <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
-                  {profile.company_size}
-                </p>
-              </div>
-            )}
-
-            {profile.company_website && (
-              <a
-                href={profile.company_website}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-block text-sm font-medium text-[#009B77] hover:underline"
-              >
-                Visit company website
-              </a>
-            )}
           </div>
         </section>
       )}

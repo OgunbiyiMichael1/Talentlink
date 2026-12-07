@@ -1,23 +1,16 @@
 
 import { redirect, notFound } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getCurrentUser } from '@/lib/supabase/server'
 import ProfileClient from './ProfileClient'
 import PostFeed from '@/app/dashboard/PostFeed'
 
 export default async function PublicProfilePage({ params }) {
   const { id } = await params
   const supabase = await createClient()
+  const user = await getCurrentUser()
 
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser()
+  if (!user) redirect('/login')
 
-  if (authError || !user) {
-    redirect('/login')
-  }
-
-  // Fetch the profile belonging to the ID in the URL.
   const { data: profileData, error: profileError } = await supabase.rpc(
     'get_public_profile',
     { target_user_id: id }
@@ -32,16 +25,11 @@ export default async function PublicProfilePage({ params }) {
     ? profileData[0]
     : profileData
 
-  if (!profile) {
-    notFound()
-  }
+  if (!profile) notFound()
 
-  // Employers have a separate public company page.
-  if (profile.role === 'employer') {
-    redirect(`/company/${id}`)
-  }
+  // Employers now have personal public profiles too.
+  // Do not redirect them to their company page.
 
-  // Get the connection between the logged-in user and this profile.
   let relationship = null
 
   if (user.id !== id) {
@@ -56,7 +44,6 @@ export default async function PublicProfilePage({ params }) {
     relationship = connection || null
   }
 
-  // Load this candidate's public posts.
   const { data: rawPosts, error: postsError } = await supabase
     .from('posts')
     .select('id, user_id, content, image_url, created_at')
@@ -91,7 +78,10 @@ export default async function PublicProfilePage({ params }) {
   }
 
   const formattedPosts = posts.map((post) => {
-    const postLikes = likes.filter((like) => like.post_id === post.id)
+    const postLikes = likes.filter(
+      (like) => like.post_id === post.id
+    )
+
     const postComments = comments.filter(
       (comment) => comment.post_id === post.id
     )
@@ -105,7 +95,9 @@ export default async function PublicProfilePage({ params }) {
         role: profile.role,
         profile_picture_url: profile.profile_picture_url,
       },
-      likedByMe: postLikes.some((like) => like.user_id === user.id),
+      likedByMe: postLikes.some(
+        (like) => like.user_id === user.id
+      ),
       likeCount: postLikes.length,
       commentCount: postComments.length,
     }
@@ -125,6 +117,7 @@ export default async function PublicProfilePage({ params }) {
             <h2 className="text-xl font-bold text-gray-900 dark:text-white">
               Posts
             </h2>
+
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
               Posts shared by {profile.first_name}
             </p>
