@@ -393,7 +393,11 @@ export default function Home() {
               className="p-2 text-[#222222] dark:text-white"
             >
               <img
-                src={mobileOpen ? "/images/close.svg" : "/images/menu.svg"}
+                src={
+                  mobileOpen
+                    ? "/images/cancel.png"
+                    : "/images/hamburger.png"
+                }
                 alt=""
                 aria-hidden="true"
                 className="h-6 w-6"
@@ -623,7 +627,7 @@ export default function Home() {
                   className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 transition-colors hover:bg-[#25D366]"
                 >
                   <img
-                    src="/images/whatsapp.svg"
+                    src="/images/whatsapp.png"
                     alt=""
                     aria-hidden="true"
                     className="h-5 w-5"
