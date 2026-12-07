@@ -116,7 +116,7 @@ function ParticleNetwork() {
     let isVisible = false;
     let initializationStarted = false;
     let startAnimation = null;
-    let cleanupRenderer = () => {};
+    let cleanupRenderer = () => { };
     let disposed = false;
 
     const initialize = async () => {
@@ -587,7 +587,7 @@ export default function Home() {
             Join thousands of candidates and employers already using TalentLink.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <a href="/register" className="rounded-lg bg-white px-8 py-3 font-semibold text-[#009B77] transition-colors hover:bg-[#D9D9D9]">
+            <a href="/signup" className="rounded-lg bg-white px-8 py-3 font-semibold text-[#009B77] transition-colors hover:bg-[#D9D9D9]">
               Get Started Free
             </a>
             <Link href="/jobs" className="rounded-lg border-2 border-white px-8 py-3 font-semibold text-white transition-colors hover:bg-white hover:text-[#009B77]">
@@ -609,18 +609,26 @@ export default function Home() {
                 Where talent owners and talent finders meet. Building careers
                 and companies, one connection at a time.
               </p>
+
               <div className="flex justify-center gap-3 md:justify-start">
-                {["𝕏", "in", "⌘"].map((social) => (
-                  <a
-                    key={social}
-                    href="#"
-                    aria-label="Social media"
-                    className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 transition-colors hover:bg-[#009B77]"
+                <a
+                  href="https://wa.me/2349035987982"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Chat with us on WhatsApp"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 transition-colors hover:bg-[#25D366]"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    className="h-5 w-5"
                   >
-                    {social}
-                  </a>
-                ))}
+                    <path d="M20.52 3.48A11.87 11.87 0 0 0 12.04 0C5.45 0 .09 5.36.09 11.95c0 2.1.55 4.15 1.6 5.96L0 24l6.25-1.64a11.95 11.95 0 0 0 5.79 1.48h.01c6.59 0 11.95-5.36 11.95-11.95a11.87 11.87 0 0 0-3.48-8.41ZM12.05 21.8h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.71.97.99-3.62-.24-.37a9.9 9.9 0 0 1-1.52-5.24c0-5.46 4.44-9.9 9.9-9.9a9.83 9.83 0 0 1 7 2.9 9.83 9.83 0 0 1 2.9 7c0 5.46-4.45 9.85-9.91 9.85Zm5.43-7.4c-.3-.15-1.77-.87-2.05-.97-.28-.1-.48-.15-.68.15-.2.3-.78.97-.96 1.17-.18.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.48-1.75-1.66-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.38-.03-.53-.08-.15-.68-1.63-.93-2.23-.24-.58-.49-.5-.68-.51h-.58c-.2 0-.53.07-.81.38-.28.3-1.06 1.03-1.06 2.5s1.09 2.9 1.24 3.1c.15.2 2.14 3.27 5.18 4.58.72.31 1.28.5 1.72.64.72.23 1.38.2 1.9.12.58-.09 1.77-.73 2.02-1.43.25-.7.25-1.3.17-1.43-.08-.13-.28-.2-.58-.35Z" />
+                  </svg>
+                </a>
               </div>
+              
             </div>
 
             <div>
