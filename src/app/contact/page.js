@@ -32,7 +32,7 @@ export default function ContactPage() {
         <div className="mt-12 grid gap-6 md:grid-cols-2">
           <div className="rounded-2xl border border-gray-200 p-7 dark:border-white/10">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#009B77]/10 text-[#009B77]">
-              <img src="/images/email.png" alt="" aria-hidden="true" className="h-6 w-6" />
+              <img src="/images/email.png" alt="Email icon" aria-hidden="true" className="h-6 w-6" />
             </div>
 
             <h2 className="mt-5 text-xl font-bold">Email Support</h2>
@@ -48,7 +48,7 @@ export default function ContactPage() {
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#009B77]/10 text-[#009B77]">
               <img
                 src="/images/platform.png"
-                alt=""
+                alt="Platform icon"
                 aria-hidden="true"
                 className="h-6 w-6"
               />

@@ -626,12 +626,12 @@ export default function Home() {
                   aria-label="Chat with us on WhatsApp"
                   className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 transition-colors hover:bg-[#25D366]"
                 >
-                  <img
-                    src="/images/whatsapp.png"
-                    alt=""
-                    aria-hidden="true"
-                    className="h-5 w-5"
-                  />
+                    <img
+                      src="/images/whatsapp.png"
+                      alt="WhatsApp icon"
+                      aria-hidden="true"
+                      className="h-5 w-5"
+                    />
                 </a>
               </div>
 
