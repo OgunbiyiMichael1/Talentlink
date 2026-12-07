@@ -379,9 +379,9 @@ export default function ProfileClient({
             {profile.company_name && (
               <Link
                 href={`/company/${profile.id}`}
-                className="rounded-lg bg-[#009B77] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#007F62]"
+                className="mt-4 inline-flex items-center rounded-lg bg-[#009B77] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#007F62]"
               >
-                View company profile
+                View company profile →
               </Link>
             )}
           </div>

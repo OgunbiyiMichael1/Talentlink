@@ -81,6 +81,16 @@ export default function CompanyProfileClient({
                 {company.company_name}
               </h1>
 
+              <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
+                Founded/managed by{' '}
+                <Link
+                  href={`/profile/${company.id}`}
+                  className="font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
+                >
+                  {`${company.first_name || ''} ${company.last_name || ''}`.trim() || 'View employer profile'}
+                </Link>
+              </p>
+
               {company.headline && (
                 <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
                   {company.headline}

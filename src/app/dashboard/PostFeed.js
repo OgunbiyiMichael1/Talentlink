@@ -33,9 +33,7 @@ function getAuthorName(author) {
 function getProfileHref(author) {
   if (!author?.id) return '/dashboard'
 
-  return author.role === 'employer'
-    ? `/company/${author.id}`
-    : `/profile/${author.id}`
+  return `/profile/${author.id}`
 }
 
 function getInitials(author) {

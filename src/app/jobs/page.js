@@ -179,12 +179,25 @@ export default async function JobsPage({ searchParams }) {
                           </Link>
                         </h3>
 
-                        <Link
-                          href={`/company/${job.employer_id}`}
-                          className="mt-2 inline-block text-sm font-medium text-[#68776E] transition hover:text-[#008F6B] dark:text-[#B5C9C0] dark:hover:text-[#65D9B8]"
-                        >
-                          {company?.company_name || 'View company'}
-                        </Link>
+                        <div className="mt-2 flex flex-wrap items-center gap-x-1 text-sm">
+                          <Link
+                            href={`/profile/${job.employer_id}`}
+                            className="font-semibold text-[#52635A] transition hover:text-[#008F6B] dark:text-[#D0E0D7] dark:hover:text-[#65D9B8]"
+                          >
+                            {`${company?.first_name || ''} ${company?.last_name || ''}`.trim() || 'View employer'}
+                          </Link>
+
+                          <span className="text-[#89968E]">at</span>
+
+                          <Link
+                            href={`/company/${job.employer_id}`}
+                            className="font-medium text-[#68776E] transition hover:text-[#008F6B] dark:text-[#B5C9C0] dark:hover:text-[#65D9B8]"
+                          >
+                            {company?.company_name || 'View company'}
+                          </Link>
+                        </div>
+
+
                       </div>
 
                       {company?.company_logo_url ? (

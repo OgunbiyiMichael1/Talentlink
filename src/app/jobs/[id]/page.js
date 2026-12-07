@@ -37,19 +37,25 @@ export default async function JobDetailsPage({ params }) {
 
   if (job.status === 'draft' && !isOwner) notFound()
 
-  const { data: company } = await supabase
-    .from('employer_profiles')
-    .select('company_name, company_logo_url, industry')
-    .eq('user_id', job.employer_id)
-    .maybeSingle()
+  const { data: employerData, error: employerError } = await supabase.rpc(
+    'get_public_profile',
+    { target_user_id: job.employer_id }
+  )
+
+  if (employerError) {
+    console.error('Employer profile lookup error:', employerError)
+  }
+
+  const company = Array.isArray(employerData)
+    ? employerData[0]
+    : employerData
 
   const salary =
     job.salary_min || job.salary_max
-      ? `${job.salary_min ? Number(job.salary_min).toLocaleString() : 'Negotiable'} – ${
-          job.salary_max
-            ? Number(job.salary_max).toLocaleString()
-            : 'Negotiable'
-        }`
+      ? `${job.salary_min ? Number(job.salary_min).toLocaleString() : 'Negotiable'} – ${job.salary_max
+        ? Number(job.salary_max).toLocaleString()
+        : 'Negotiable'
+      }`
       : 'Not specified'
 
   return (
@@ -69,21 +75,33 @@ export default async function JobDetailsPage({ params }) {
                 {job.title}
               </h1>
 
-              <Link
-                href={`/company/${job.employer_id}`}
-                className="mt-2 inline-block font-medium text-green-700 hover:underline dark:text-green-400"
-              >
-                {company?.company_name || 'View company'}
-              </Link>
+              <div className="mt-2 flex flex-wrap items-center gap-x-2 text-sm">
+                <Link
+                  href={`/profile/${job.employer_id}`}
+                  className="font-semibold text-gray-700 hover:text-green-700 dark:text-gray-200 dark:hover:text-green-400"
+                >
+                  {`${company?.first_name || ''} ${company?.last_name || ''}`.trim() || 'View employer'}
+                </Link>
+
+                <span className="text-gray-400">at</span>
+
+                <Link
+                  href={`/company/${job.employer_id}`}
+                  className="font-medium text-green-700 hover:underline dark:text-green-400"
+                >
+                  {company?.company_name || 'View company'}
+                </Link>
+              </div>
+
+
             </div>
 
-            <span className={`rounded-full px-3 py-1 text-xs font-semibold ${
-              job.status === 'open'
+            <span className={`rounded-full px-3 py-1 text-xs font-semibold ${job.status === 'open'
                 ? 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300'
                 : job.status === 'closed'
                   ? 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200'
                   : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300'
-            }`}>
+              }`}>
               {job.status}
             </span>
           </div>

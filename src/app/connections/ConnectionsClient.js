@@ -61,11 +61,9 @@ function PersonCard({ profile, children }) {
     <div className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-[#009B77]/20 dark:bg-[#014421] sm:flex-row sm:items-center">
       {profile?.id ? (
         <Link
-          href={profile.role === 'employer'
-      ? `/company/${profile.id}`
-      : `/profile/${profile.id}`}
-          className="flex min-w-0 flex-1 items-center gap-3 rounded-lg transition hover:opacity-80"
-        >
+  href={`/profile/${profile.id}`}
+  className="flex min-w-0 flex-1 items-center gap-3 rounded-lg transition hover:opacity-80"
+>
           <Avatar profile={profile} />
 
           <div className="min-w-0">
