@@ -11,39 +11,40 @@ const features = [
     title: "Browse Jobs",
     description:
       "Search thousands of job listings filtered by location, type, and salary. Find the perfect role that matches your skills.",
-    icon: "M20 7h-4V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Zm-10-2h4v2h-4Z",
+    // iconSrc: "/images/browse.png",
   },
   {
     title: "Build Your Network",
     description:
       "Connect with employers, candidates and industry professionals. Grow your professional network and open new doors.",
-    icon: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m16 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
+    // iconSrc: "/images/build.png",
   },
   {
     title: "Smart Applications",
     description:
       "Apply with your TalentLink profile and resume. Track every application status in real time from your dashboard.",
-    icon: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 13h8m-8 4h8",
+    // iconSrc: "/images/apply.png",
   },
   {
     title: "Post Jobs Easily",
     description:
       "Employers can post job openings in minutes and manage all applications from one clean dashboard.",
-    icon: "M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16M9 7h2m-2 4h2m4-4h2m-2 4h2m-6 10v-5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5",
+    // iconSrc: "/images/post-jobs.svg",
   },
   {
     title: "Real Time Notifications",
     description:
       "Get instant email alerts when your application status changes or when someone connects with you.",
-    icon: "M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0",
+    // iconSrc: "/images/notifications.svg",
   },
   {
     title: "Social Feed",
     description:
       "Share updates, engage with the professional community and discover opportunities through your network.",
-    icon: "M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z",
+    // iconSrc: "/images/social-feed.svg",
   },
 ];
+
 
 const candidateSteps = [
   {
@@ -391,13 +392,12 @@ export default function Home() {
               aria-label="Toggle navigation menu"
               className="p-2 text-[#222222] dark:text-white"
             >
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                {mobileOpen ? (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18 18 6M6 6l12 12" />
-                ) : (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
-                )}
-              </svg>
+              <img
+                src={mobileOpen ? "/images/close.svg" : "/images/menu.svg"}
+                alt=""
+                aria-hidden="true"
+                className="h-6 w-6"
+              />
             </button>
           </div>
         </div>
@@ -462,11 +462,15 @@ export default function Home() {
                 key={feature.title}
                 className="rounded-2xl border border-[#E5E7EB] bg-white p-8 shadow-sm transition-shadow hover:shadow-md dark:border-[#009B77]/20 dark:bg-[#014421]"
               >
+                {/*
                 <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-[#009B77]/10">
-                  <svg className="h-6 w-6 text-[#009B77]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
-                    <path strokeLinecap="round" strokeLinejoin="round" d={feature.icon} />
-                  </svg>
-                </div>
+                  <img
+                    src={feature.iconSrc}
+                    alt=""
+                    aria-hidden="true"
+                    className="h-6 w-6"
+                  />
+                </div>*/}
                 <h3 className="mb-3 text-xl font-bold">{feature.title}</h3>
                 <p className="leading-relaxed text-[#4B5563] dark:text-[#D9D9D9]">
                   {feature.description}
@@ -618,14 +622,12 @@ export default function Home() {
                   aria-label="Chat with us on WhatsApp"
                   className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 transition-colors hover:bg-[#25D366]"
                 >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
+                  <img
+                    src="/images/whatsapp.svg"
+                    alt=""
+                    aria-hidden="true"
                     className="h-5 w-5"
-                  >
-                    <path d="M20.52 3.48A11.87 11.87 0 0 0 12.04 0C5.45 0 .09 5.36.09 11.95c0 2.1.55 4.15 1.6 5.96L0 24l6.25-1.64a11.95 11.95 0 0 0 5.79 1.48h.01c6.59 0 11.95-5.36 11.95-11.95a11.87 11.87 0 0 0-3.48-8.41ZM12.05 21.8h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.71.97.99-3.62-.24-.37a9.9 9.9 0 0 1-1.52-5.24c0-5.46 4.44-9.9 9.9-9.9a9.83 9.83 0 0 1 7 2.9 9.83 9.83 0 0 1 2.9 7c0 5.46-4.45 9.85-9.91 9.85Zm5.43-7.4c-.3-.15-1.77-.87-2.05-.97-.28-.1-.48-.15-.68.15-.2.3-.78.97-.96 1.17-.18.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.48-1.75-1.66-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.38-.03-.53-.08-.15-.68-1.63-.93-2.23-.24-.58-.49-.5-.68-.51h-.58c-.2 0-.53.07-.81.38-.28.3-1.06 1.03-1.06 2.5s1.09 2.9 1.24 3.1c.15.2 2.14 3.27 5.18 4.58.72.31 1.28.5 1.72.64.72.23 1.38.2 1.9.12.58-.09 1.77-.73 2.02-1.43.25-.7.25-1.3.17-1.43-.08-.13-.28-.2-.58-.35Z" />
-                  </svg>
+                  />
                 </a>
               </div>
 
@@ -646,7 +648,7 @@ export default function Home() {
               <h4 className="mb-6 font-bold">For Employers</h4>
               <ul className="flex flex-col gap-3 text-sm text-[#D9D9D9]">
                 <li><a href="/signup" className="hover:text-[#009B77]">Post a Job</a></li>
-                <li><a href="/employer-dashboard" className="hover:text-[#009B77]">Employer Dashboard</a></li>
+                <li><a href="/dashboard" className="hover:text-[#009B77]">Employer Dashboard</a></li>
                 <li><a href="/dashboard/company" className="hover:text-[#009B77]">Company Profile</a></li>
                 <li><a href="/connections" className="hover:text-[#009B77]">Find Talent</a></li>
               </ul>
@@ -655,10 +657,26 @@ export default function Home() {
             <div>
               <h4 className="mb-6 font-bold">Company</h4>
               <ul className="flex flex-col gap-3 text-sm text-[#D9D9D9]">
-                <li><a href="#" className="hover:text-[#009B77]">About Us</a></li>
-                <li><a href="#" className="hover:text-[#009B77]">Privacy Policy</a></li>
-                <li><a href="#" className="hover:text-[#009B77]">Terms of Service</a></li>
-                <li><a href="#" className="hover:text-[#009B77]">Contact Us</a></li>
+                <li>
+                  <a href="/about" className="hover:text-[#009B77]">
+                    About Us
+                  </a>
+                </li>
+                <li>
+                  <a href="/privacy" className="hover:text-[#009B77]">
+                    Privacy Policy
+                  </a>
+                </li>
+                <li>
+                  <a href="/terms" className="hover:text-[#009B77]">
+                    Terms of Service
+                  </a>
+                </li>
+                <li>
+                  <a href="/contact" className="hover:text-[#009B77]">
+                    Contact Us
+                  </a>
+                </li>
               </ul>
             </div>
           </div>
