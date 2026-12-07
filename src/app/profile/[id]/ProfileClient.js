@@ -78,6 +78,8 @@ export default function ProfileClient({
 
   const isConnected = relationship?.status === 'accepted'
 
+  const canSeeContact = isOwnProfile || isConnected
+
   const isOutgoing =
     relationship?.status === 'pending' &&
     relationship.sender_id === currentUserId
@@ -174,6 +176,7 @@ export default function ProfileClient({
 
   return (
     <div className="space-y-6">
+      {/* Profile header */}
       <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-[#009B77]/20 dark:bg-[#014421]">
         <div className="h-32 bg-gradient-to-r from-[#006B52] to-[#00A982]" />
 
@@ -200,6 +203,7 @@ export default function ProfileClient({
                     <ActionButton disabled variant="secondary">
                       Connected
                     </ActionButton>
+
                     <ActionButton
                       variant="danger"
                       disabled={busy}
@@ -214,6 +218,7 @@ export default function ProfileClient({
                     <ActionButton disabled variant="secondary">
                       Request sent
                     </ActionButton>
+
                     {relationship?.id && (
                       <ActionButton
                         variant="danger"
@@ -234,6 +239,7 @@ export default function ProfileClient({
                     >
                       Accept request
                     </ActionButton>
+
                     <ActionButton
                       variant="danger"
                       disabled={busy}
@@ -244,7 +250,11 @@ export default function ProfileClient({
                     </ActionButton>
                   </>
                 ) : (
-                  <ActionButton disabled={busy} loading={busy} onClick={handleConnect}>
+                  <ActionButton
+                    disabled={busy}
+                    loading={busy}
+                    onClick={handleConnect}
+                  >
                     {busy ? 'Sending...' : 'Connect'}
                   </ActionButton>
                 )}
@@ -277,84 +287,154 @@ export default function ProfileClient({
         </div>
       </section>
 
-      {profile.role === 'candidate' && (
-        <>
-          <section className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-[#009B77]/20 dark:bg-[#014421]">
+      {/* Contact information */}
+      {canSeeContact && (
+        (profile.phone ||
+          profile.whatsapp_number ||
+          profile.contact_email) && (
+          <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-[#009B77]/20 dark:bg-[#014421]">
             <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-              Professional information
+              Contact information
             </h2>
 
-            <div className="mt-5 space-y-5">
-              <div>
-                <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200">
-                  Experience
-                </h3>
-                <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
-                  {profile.experience_years != null
-                    ? `${profile.experience_years} years`
-                    : 'Not specified'}
-                </p>
-              </div>
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              Contact details for connecting professionally.
+            </p>
 
-              <div>
-                <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200">
-                  Education
-                </h3>
-                <p className="mt-1 whitespace-pre-wrap text-sm text-gray-600 dark:text-gray-300">
-                  {profile.education || 'Not specified'}
-                </p>
-              </div>
-
-              <div>
-                <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200">
-                  Skills
-                </h3>
-                {profile.skills?.length ? (
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {profile.skills.map((skill, index) => (
-                      <span
-                        key={`${skill}-${index}`}
-                        className="rounded-full bg-[#009B77]/10 px-3 py-1.5 text-sm text-[#008465] dark:text-[#65D9B8]"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                    No skills added yet.
+            <div className="mt-5 grid gap-5 sm:grid-cols-2">
+              {profile.phone && (
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                    Phone number
                   </p>
-                )}
-              </div>
 
-              <div className="flex flex-wrap gap-4 text-sm">
-                {profile.portfolio_url && (
                   <a
-                    href={profile.portfolio_url}
+                    href={`tel:${profile.phone}`}
+                    className="mt-1 inline-block text-sm font-medium text-[#009B77] hover:underline"
+                  >
+                    {profile.phone}
+                  </a>
+                </div>
+              )}
+
+              {profile.whatsapp_number && (
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                    WhatsApp
+                  </p>
+
+                  <a
+                    href={`https://wa.me/${profile.whatsapp_number.replace(/\D/g, '')}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-medium text-[#009B77] hover:underline"
+                    className="mt-1 inline-flex items-center gap-2 text-sm font-medium text-[#009B77] hover:underline"
                   >
-                    Portfolio
+                    {profile.whatsapp_number}
+                    <span aria-hidden="true">↗</span>
                   </a>
-                )}
+                </div>
+              )}
 
-                {profile.linkedin_url && (
+              {profile.contact_email && (
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                    Email address
+                  </p>
+
                   <a
-                    href={profile.linkedin_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-medium text-[#009B77] hover:underline"
+                    href={`mailto:${profile.contact_email}`}
+                    className="mt-1 inline-block text-sm font-medium text-[#009B77] hover:underline"
                   >
-                    LinkedIn
+                    {profile.contact_email}
                   </a>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           </section>
-        </>
+        )
       )}
 
+      {/* Candidate information */}
+      {profile.role === 'candidate' && (
+        <section className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-[#009B77]/20 dark:bg-[#014421]">
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+            Professional information
+          </h2>
+
+          <div className="mt-5 space-y-5">
+            <div>
+              <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+                Experience
+              </h3>
+
+              <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
+                {profile.experience_years != null
+                  ? `${profile.experience_years} years`
+                  : 'Not specified'}
+              </p>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+                Education
+              </h3>
+
+              <p className="mt-1 whitespace-pre-wrap text-sm text-gray-600 dark:text-gray-300">
+                {profile.education || 'Not specified'}
+              </p>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+                Skills
+              </h3>
+
+              {profile.skills?.length ? (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {profile.skills.map((skill, index) => (
+                    <span
+                      key={`${skill}-${index}`}
+                      className="rounded-full bg-[#009B77]/10 px-3 py-1.5 text-sm text-[#008465] dark:text-[#65D9B8]"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                  No skills added yet.
+                </p>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-4 text-sm">
+              {profile.portfolio_url && (
+                <a
+                  href={profile.portfolio_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-[#009B77] hover:underline"
+                >
+                  Portfolio
+                </a>
+              )}
+
+              {profile.linkedin_url && (
+                <a
+                  href={profile.linkedin_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-[#009B77] hover:underline"
+                >
+                  LinkedIn
+                </a>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Employer information */}
       {profile.role === 'employer' && (
         <section className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-[#009B77]/20 dark:bg-[#014421]">
           <div className="flex items-center gap-4">
@@ -374,6 +454,7 @@ export default function ProfileClient({
               <h2 className="text-xl font-bold text-gray-900 dark:text-white">
                 {profile.company_name || 'Company'}
               </h2>
+
               {profile.industry && (
                 <p className="mt-1 text-sm text-gray-500 dark:text-gray-300">
                   {profile.industry}
@@ -387,8 +468,10 @@ export default function ProfileClient({
               <h3 className="font-semibold text-gray-800 dark:text-gray-100">
                 About the company
               </h3>
+
               <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-gray-600 dark:text-gray-300">
-                {profile.company_description || 'No company description added yet.'}
+                {profile.company_description ||
+                  'No company description added yet.'}
               </p>
             </div>
 
@@ -397,6 +480,7 @@ export default function ProfileClient({
                 <h3 className="font-semibold text-gray-800 dark:text-gray-100">
                   Company size
                 </h3>
+
                 <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
                   {profile.company_size}
                 </p>
