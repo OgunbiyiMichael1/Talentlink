@@ -175,88 +175,22 @@ export default function ProfileClient({
 
   return (
     <div className="space-y-6">
+      
       {/* Personal profile header */}
       <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-[#009B77]/20 dark:bg-[#014421]">
         <div className="h-32 bg-gradient-to-r from-[#006B52] to-[#00A982]" />
 
         <div className="px-5 pb-6 sm:px-8">
-          <div className="-mt-14 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="flex items-end gap-4">
-              {profile.profile_picture_url ? (
-                <img
-                  src={profile.profile_picture_url}
-                  alt={getName(profile)}
-                  className="h-28 w-28 rounded-full border-4 border-white object-cover dark:border-[#014421]"
-                />
-              ) : (
-                <div className="flex h-28 w-28 items-center justify-center rounded-full border-4 border-white bg-[#009B77]/15 text-3xl font-bold text-[#009B77] dark:border-[#014421]">
-                  {getInitials(profile)}
-                </div>
-              )}
-            </div>
-
-            {!isOwnProfile && (
-              <div className="flex flex-wrap gap-2 sm:pb-1">
-                {isConnected ? (
-                  <>
-                    <ActionButton disabled variant="secondary">
-                      Connected
-                    </ActionButton>
-
-                    <ActionButton
-                      variant="danger"
-                      disabled={busy}
-                      loading={busy}
-                      onClick={handleRemove}
-                    >
-                      {busy ? 'Removing...' : 'Remove connection'}
-                    </ActionButton>
-                  </>
-                ) : isOutgoing ? (
-                  <>
-                    <ActionButton disabled variant="secondary">
-                      Request sent
-                    </ActionButton>
-
-                    {relationship?.id && (
-                      <ActionButton
-                        variant="danger"
-                        disabled={busy}
-                        loading={busy}
-                        onClick={handleCancel}
-                      >
-                        {busy ? 'Cancelling...' : 'Cancel request'}
-                      </ActionButton>
-                    )}
-                  </>
-                ) : isIncoming ? (
-                  <>
-                    <ActionButton
-                      disabled={busy}
-                      loading={busy}
-                      onClick={() => handleRespond('accepted')}
-                    >
-                      Accept request
-                    </ActionButton>
-
-                    <ActionButton
-                      variant="danger"
-                      disabled={busy}
-                      loading={busy}
-                      onClick={() => handleRespond('rejected')}
-                    >
-                      Reject
-                    </ActionButton>
-                  </>
-                ) : (
-                  <ActionButton
-                    disabled={busy}
-                    loading={busy}
-                    onClick={handleConnect}
-                  >
-                    {busy ? 'Sending...' : 'Connect'}
-                  </ActionButton>
-                )}
+          <div className="-mt-14">
+            {profile.profile_picture_url ? (
+              <img
+                src={profile.profile_picture_url}
+                alt={getName(profile)}
+                className="h-28 w-28 rounded-full border-4 border-white object-cover dark:border-[#014421]"
+              />
+            ) : (
+              <div className="flex h-28 w-28 items-center justify-center rounded-full border-4 border-white bg-[#009B77]/15 text-3xl font-bold text-[#009B77] dark:border-[#014421]">
+                {getInitials(profile)}
               </div>
             )}
           </div>
@@ -267,7 +201,7 @@ export default function ProfileClient({
             </h1>
 
             {profile.headline && (
-              <p className="mt-1 text-gray-600 dark:text-gray-300">
+              <p className="mt-1 text-base font-medium text-gray-600 dark:text-gray-300">
                 {profile.headline}
               </p>
             )}
@@ -276,15 +210,81 @@ export default function ProfileClient({
               <span className="capitalize">{profile.role}</span>
               {profile.location && <span>📍 {profile.location}</span>}
             </div>
-
-            {message && (
-              <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-300">
-                {message}
-              </p>
-            )}
           </div>
+
+          {!isOwnProfile && (
+            <div className="mt-5 flex flex-wrap gap-2">
+              {isConnected ? (
+                <>
+                  <ActionButton disabled variant="secondary">
+                    Connected
+                  </ActionButton>
+
+                  <ActionButton
+                    variant="danger"
+                    disabled={busy}
+                    loading={busy}
+                    onClick={handleRemove}
+                  >
+                    {busy ? 'Removing...' : 'Remove connection'}
+                  </ActionButton>
+                </>
+              ) : isOutgoing ? (
+                <>
+                  <ActionButton disabled variant="secondary">
+                    Request sent
+                  </ActionButton>
+
+                  {relationship?.id && (
+                    <ActionButton
+                      variant="danger"
+                      disabled={busy}
+                      loading={busy}
+                      onClick={handleCancel}
+                    >
+                      {busy ? 'Cancelling...' : 'Cancel request'}
+                    </ActionButton>
+                  )}
+                </>
+              ) : isIncoming ? (
+                <>
+                  <ActionButton
+                    disabled={busy}
+                    loading={busy}
+                    onClick={() => handleRespond('accepted')}
+                  >
+                    Accept request
+                  </ActionButton>
+
+                  <ActionButton
+                    variant="danger"
+                    disabled={busy}
+                    loading={busy}
+                    onClick={() => handleRespond('rejected')}
+                  >
+                    Reject
+                  </ActionButton>
+                </>
+              ) : (
+                <ActionButton
+                  disabled={busy}
+                  loading={busy}
+                  onClick={handleConnect}
+                >
+                  {busy ? 'Sending...' : 'Connect'}
+                </ActionButton>
+              )}
+            </div>
+          )}
+
+          {message && (
+            <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-300">
+              {message}
+            </p>
+          )}
         </div>
       </section>
+
 
       {/* Contact information */}
       {canSeeContact &&
