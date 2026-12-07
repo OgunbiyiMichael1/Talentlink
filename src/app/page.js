@@ -628,15 +628,15 @@ export default function Home() {
                   </svg>
                 </a>
               </div>
-              
+
             </div>
 
             <div>
               <h4 className="mb-6 font-bold">For Candidates</h4>
               <ul className="flex flex-col gap-3 text-sm text-[#D9D9D9]">
                 <li><Link href="/jobs" className="hover:text-[#009B77]">Browse Jobs</Link></li>
-                <li><a href="/register" className="hover:text-[#009B77]">Create Profile</a></li>
-                <li><a href="/applications" className="hover:text-[#009B77]">My Applications</a></li>
+                <li><a href="/signup" className="hover:text-[#009B77]">Create Profile</a></li>
+                <li><a href="/dashboard/applications" className="hover:text-[#009B77]">My Applications</a></li>
                 <li><a href="/connections" className="hover:text-[#009B77]">My Network</a></li>
                 <li><a href="/dashboard" className="hover:text-[#009B77]">Dashboard</a></li>
               </ul>
@@ -645,9 +645,9 @@ export default function Home() {
             <div>
               <h4 className="mb-6 font-bold">For Employers</h4>
               <ul className="flex flex-col gap-3 text-sm text-[#D9D9D9]">
-                <li><a href="/register" className="hover:text-[#009B77]">Post a Job</a></li>
+                <li><a href="/signup" className="hover:text-[#009B77]">Post a Job</a></li>
                 <li><a href="/employer-dashboard" className="hover:text-[#009B77]">Employer Dashboard</a></li>
-                <li><a href="/register" className="hover:text-[#009B77]">Company Profile</a></li>
+                <li><a href="/dashboard/company" className="hover:text-[#009B77]">Company Profile</a></li>
                 <li><a href="/connections" className="hover:text-[#009B77]">Find Talent</a></li>
               </ul>
             </div>
