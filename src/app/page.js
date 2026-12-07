@@ -425,10 +425,10 @@ export default function Home() {
               Find your dream job or hire exceptional talent, all in one platform.
             </p>
             <div className="flex flex-wrap gap-4">
-              <a href="/register" className="rounded-lg bg-white px-8 py-3 font-semibold text-[#009B77] transition-colors hover:bg-[#D9D9D9]">
+              <a href="/jobs" className="rounded-lg bg-white px-8 py-3 font-semibold text-[#009B77] transition-colors hover:bg-[#D9D9D9]">
                 Find a Job
               </a>
-              <a href="/register" className="rounded-lg border-2 border-white px-8 py-3 font-semibold text-white transition-colors hover:bg-white hover:text-[#009B77]">
+              <a href="/signup?role=employer" className="rounded-lg border-2 border-white px-8 py-3 font-semibold text-white transition-colors hover:bg-white hover:text-[#009B77]">
                 Hire Talent
               </a>
             </div>
