@@ -33,8 +33,8 @@ export default function Logo({
     <Image
       src={
         dark
-          ? '/images/logo-white.jpeg'
-          : '/images/logo-green.jpeg'
+          ? '/images/logo-white.png'
+          : '/images/logo-green.png'
       }
       alt="TalentLink"
       width={width}
