@@ -2,9 +2,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import ThemeToggle from "./ThemeToggle";
+import Logo from "@/components/Logo";
 
 const features = [
   {
@@ -337,25 +337,6 @@ function ParticleNetwork() {
   return <div ref={containerRef} className="h-[500px] w-full" />;
 }
 
-function Logo({ footer = false }) {
-  return (
-    <Link href="/" className="flex items-center gap-2">
-      <Image
-        src="/images/logo.png"
-        alt="TalentLink Logo"
-        width={32}
-        height={32}
-        className="h-8 w-auto"
-      />
-      <span
-        className={`text-xl font-bold ${footer ? "text-white" : "text-[#222222] dark:text-white"}`}
-      >
-        Talent<span className="text-[#009B77]">Link</span>
-      </span>
-    </Link>
-  );
-}
-
 export default function Home() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -378,7 +359,9 @@ export default function Home() {
       {/* Navbar */}
       <nav className="sticky top-0 z-50 border-b border-[#E5E7EB] bg-[#FCFCFC] shadow-sm dark:border-[#014421] dark:bg-[#022F1F]">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <Logo />
+          <Link href="/" aria-label="TalentLink home">
+            <Logo width={130} height={40} />
+          </Link>
 
           <div className="hidden items-center gap-4 md:flex">
             {navLinks}
@@ -611,7 +594,9 @@ export default function Home() {
           <div className="mb-12 grid gap-12 text-center md:grid-cols-4 md:text-left">
             <div className="flex flex-col items-center md:items-start">
               <div className="mb-4">
-                <Logo footer />
+                <Link href="/" aria-label="TalentLink home">
+                  <Logo />
+                </Link>
               </div>
               <p className="mb-6 text-sm leading-relaxed text-[#D9D9D9]">
                 Where talent owners and talent finders meet. Building careers

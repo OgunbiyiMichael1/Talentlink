@@ -1,9 +1,9 @@
 
 import { Suspense } from 'react'
-import Image from 'next/image'
 import Link from 'next/link'
 import SignupForm from './SignupForm'
 import ThemeToggle from '../ThemeToggle'
+import Logo from '@/components/Logo'
 
 async function SignupContent({ searchParams }) {
   const params = await searchParams
@@ -14,16 +14,7 @@ async function SignupContent({ searchParams }) {
       <nav className="sticky top-0 z-50 border-b border-gray-200 bg-[#FCFCFC] shadow-sm dark:border-[#014421] dark:bg-[#022F1F]">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
           <Link href="/" className="flex items-center gap-2">
-            <Image
-              src="/images/logo.png"
-              alt="TalentLink"
-              width={36}
-              height={36}
-              priority
-            />
-            <span className="text-xl font-bold">
-              Talent<span className="text-[#009B77]">Link</span>
-            </span>
+            <Logo width={130} height={40} />
           </Link>
 
           <div className="flex items-center gap-3">

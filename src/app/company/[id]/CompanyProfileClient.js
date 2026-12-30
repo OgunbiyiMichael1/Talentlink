@@ -4,6 +4,7 @@
 import Link from 'next/link'
 import PostFeed from '../../dashboard/PostFeed'
 import ThemeToggle from '../../ThemeToggle'
+import Logo from '@/components/Logo'
 
 export default function CompanyProfileClient({
   company,
@@ -37,11 +38,8 @@ export default function CompanyProfileClient({
     <main className="min-h-screen bg-gray-50 pb-16 dark:bg-[#022F1F]">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <div className="mb-6 flex items-center justify-between">
-          <Link
-            href="/dashboard"
-            className="text-lg font-bold text-[#222222] transition hover:text-[#009B77] dark:text-white dark:hover:text-[#65D9B8]"
-          >
-            Talent<span className="text-[#009B77]">Link</span>
+          <Link href="/dashboard" aria-label="TalentLink dashboard">
+            <Logo width={130} height={40} />
           </Link>
           <ThemeToggle />
         </div>

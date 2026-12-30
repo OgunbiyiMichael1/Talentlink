@@ -1,9 +1,9 @@
 
 import { Suspense } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import LoginForm from './LoginForm'
 import ThemeToggle from '../ThemeToggle'
+import Logo from '@/components/Logo'
 
 async function LoginContent({ searchParams }) {
   const params = await searchParams
@@ -18,14 +18,7 @@ async function LoginContent({ searchParams }) {
 
         <div className="mb-8 text-center">
           <Link href="/">
-            <Image
-              src="/images/logo.png"
-              alt="TalentLink"
-              width={160}
-              height={160}
-              className="mx-auto h-auto w-40"
-              priority
-            />
+            <Logo className="mx-auto" />
           </Link>
 
           <h1 className="mt-8 text-3xl font-bold text-gray-900 dark:text-white">

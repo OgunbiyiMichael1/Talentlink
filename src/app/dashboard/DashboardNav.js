@@ -3,11 +3,11 @@
 
 import { useState } from 'react'
 import { useFormStatus } from 'react-dom'
-import Image from 'next/image'
 import Link from 'next/link'
 import { logout } from './actions'
 import ThemeToggle from '../ThemeToggle'
 import LoadingSpinner from '../LoadingSpinner'
+import Logo from '@/components/Logo'
 
 function LogoutButton({ className, children }) {
   const { pending } = useFormStatus()
@@ -55,17 +55,7 @@ export default function DashboardNav({ profile, company, children }) {
       <nav className="sticky top-0 z-50 border-b border-gray-200 bg-[#FCFCFC] dark:border-[#014421] dark:bg-[#022F1F]">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
           <Link href="/dashboard" prefetch={false} className="flex shrink-0 items-center gap-2">
-            <Image
-              src="/images/logo.png"
-              alt="TalentLink"
-              width={32}
-              height={32}
-              priority
-            />
-
-            <span className="hidden text-xl font-bold text-[#222222] dark:text-white md:block">
-              Talent<span className="text-[#009B77]">Link</span>
-            </span>
+            <Logo width={130} height={40} />
           </Link>
 
           {isEmployer && (
@@ -130,6 +120,14 @@ export default function DashboardNav({ profile, company, children }) {
 
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-6 md:grid-cols-4">
         <aside className="hidden md:col-span-1 md:block">
+          <Link
+            href="/dashboard"
+            prefetch={false}
+            className="mb-4 flex justify-center"
+            aria-label="TalentLink dashboard"
+          >
+            <Logo width={130} height={40} />
+          </Link>
           <div className="sticky top-24 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-[#009B77]/20 dark:bg-[#014421]">
             <div className="bg-gradient-to-br from-[#014421] to-[#009B77] p-6 text-center text-white">
               {profile.profile_picture_url ? (
