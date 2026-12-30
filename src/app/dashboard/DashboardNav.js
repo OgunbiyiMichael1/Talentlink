@@ -29,22 +29,22 @@ export default function DashboardNav({ profile, company, children }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const isEmployer = profile.role === 'employer'
 
- const links = isEmployer
-  ? [
-      { label: 'Feed', href: '/dashboard' },
-      { label: 'My Jobs', href: '/dashboard/jobs' },
-      { label: 'Applicants', href: '/dashboard/applications' },
-      { label: 'Company Profile', href: '/dashboard/company' },
-      { label: 'My Profile', href: '/dashboard/profile' },
-      { label: 'My Network', href: '/connections' },
-    ]
-  : [
-      { label: 'Feed', href: '/dashboard' },
-      { label: 'My Profile', href: '/dashboard/profile' },
-      { label: 'Browse Jobs', href: '/jobs' },
-      { label: 'My Applications', href: '/dashboard/applications' },
-      { label: 'My Network', href: '/connections' },
-    ]
+  const links = isEmployer
+    ? [
+        { label: 'Feed', href: '/dashboard' },
+        { label: 'My Jobs', href: '/dashboard/jobs' },
+        { label: 'Applicants', href: '/dashboard/applications' },
+        { label: 'Company Profile', href: '/dashboard/company' },
+        { label: 'My Profile', href: '/dashboard/profile' },
+        { label: 'My Network', href: '/connections' },
+      ]
+    : [
+        { label: 'Feed', href: '/dashboard' },
+        { label: 'My Profile', href: '/dashboard/profile' },
+        { label: 'Browse Jobs', href: '/jobs' },
+        { label: 'My Applications', href: '/dashboard/applications' },
+        { label: 'My Network', href: '/connections' },
+      ]
 
   const displayName =
     `${profile.first_name || ''} ${profile.last_name || ''}`.trim() ||
@@ -68,9 +68,7 @@ export default function DashboardNav({ profile, company, children }) {
             <ThemeToggle className="bg-gray-200" />
 
             <form action={logout}>
-              <LogoutButton
-                className="hidden text-sm font-medium text-red-500 hover:text-red-700 md:block"
-              >
+              <LogoutButton className="hidden text-sm font-medium text-red-500 hover:text-red-700 md:block">
                 Logout
               </LogoutButton>
             </form>
@@ -102,14 +100,12 @@ export default function DashboardNav({ profile, company, children }) {
                   onClick={() => setMenuOpen(false)}
                   className="rounded-lg px-3 py-3 text-sm font-medium text-gray-700 transition-colors hover:bg-[#009B77]/10 hover:text-[#009B77] dark:text-white"
                 >
-                  {link.icon} {link.label}
+                  {link.label}
                 </Link>
               ))}
 
               <form action={logout}>
-                <LogoutButton
-                  className="w-full rounded-lg px-3 py-3 text-left text-sm font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20"
-                >
+                <LogoutButton className="w-full rounded-lg px-3 py-3 text-left text-sm font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">
                   🚪 Logout
                 </LogoutButton>
               </form>
@@ -120,14 +116,6 @@ export default function DashboardNav({ profile, company, children }) {
 
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-6 md:grid-cols-4">
         <aside className="hidden md:col-span-1 md:block">
-          <Link
-            href="/dashboard"
-            prefetch={false}
-            className="mb-4 flex justify-center"
-            aria-label="TalentLink dashboard"
-          >
-            <Logo width={130} height={40} />
-          </Link>
           <div className="sticky top-24 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-[#009B77]/20 dark:bg-[#014421]">
             <div className="bg-gradient-to-br from-[#014421] to-[#009B77] p-6 text-center text-white">
               {profile.profile_picture_url ? (
@@ -167,17 +155,15 @@ export default function DashboardNav({ profile, company, children }) {
                   prefetch={false}
                   className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-[#009B77]/10 hover:text-[#009B77] dark:text-gray-200"
                 >
-                  {link.icon} {link.label}
+                  {link.label}
                 </Link>
               ))}
 
               <hr className="my-2 border-gray-200 dark:border-[#009B77]/20" />
 
               <form action={logout}>
-                <LogoutButton
-                  className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20"
-                >
-                  🚪 Logout
+                <LogoutButton className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">
+                   Logout
                 </LogoutButton>
               </form>
             </nav>
